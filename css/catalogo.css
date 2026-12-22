@@ -1,232 +1,63 @@
-/* catalogo.css – la pagina con tutti i modelli .glb in formato catalogo
-   (si aggiunge a stile_esercizio4.css senza modificarlo) */
+/* catalogo.css — catalogo degli occhiali e prova con la fotocamera.
+   I colori della carta e della grafite stanno in grafite.css */
 
-.sezione-catalogo {
-    padding-top: 16px;
-    padding-bottom: 64px;
-}
+.catalogo { padding: clamp(110px, 11vw, 170px) var(--margine) clamp(80px, 10vw, 150px); }
+.catalogo-testa { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 24px; align-items: end; margin-bottom: clamp(32px, 5vw, 72px); }
+.catalogo-testa .titolo-sezione { grid-column: 1 / 9; margin: 0; font-size: clamp(72px, 15vw, 250px); }
+.catalogo-testa .corpo-caratteristica { grid-column: 9 / 13; padding-bottom: 1.2vw; }
 
-.catalogo-sottotitolo {
-    margin: 64px 0 28px 0;
-    position: relative;
-    padding-bottom: 16px;
+.catalogo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(36px, 4.5vw, 72px) 24px; }
+.catalogo-mio { grid-column: 1 / -1; }
+.catalogo-card a { display: block; color: inherit; text-decoration: none; }
+/* filtro e fusione: il fondo delle immagini si confonde esattamente con la carta */
+.catalogo-viewer { position: relative; aspect-ratio: 4 / 3; overflow: hidden; filter: brightness(1.012); mix-blend-mode: darken; }
+.catalogo-mio .catalogo-viewer { aspect-ratio: 2 / 1; }
+.catalogo-viewer img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* 15 viste in una sola immagine, 5 per riga: catalogo.js sceglie quale mostrare.
+   Si scopre da sinistra a destra, come se qualcuno colorasse il disegno */
+.catalogo-vero {
+    position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%);
+    aspect-ratio: 4 / 3; background-size: 500% 300%; background-color: var(--carta);
+    clip-path: inset(0 100% 0 0); transition: clip-path 0.55s cubic-bezier(.3, .7, .2, 1);
 }
+.catalogo-viewer.vero .catalogo-vero { clip-path: inset(0 0 0 0); }
+@media (prefers-reduced-motion: reduce) { .catalogo-vero { transition: none; } }
+.catalogo-titolo { font-family: "Big Shoulders", "Arial Narrow", sans-serif; font-weight: 800; text-transform: uppercase; font-size: clamp(26px, 2.5vw, 38px); line-height: 1; margin: 10px 0 0; }
+.catalogo-mio .catalogo-titolo { font-size: clamp(44px, 5.4vw, 84px); }
+.catalogo-nota { font-size: 18px; line-height: 1.4; margin: 8px 0 0; }
+.catalogo-card a:hover .catalogo-titolo { color: var(--rosso); }
+.catalogo-avviso { font-size: 16px; margin: 0; padding: 24px; }
 
-.catalogo-sottotitolo::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    width: 48px;
-    height: 3px;
-    background: var(--accento);
-}
+/* ===== scheda di un paio e configuratore: stessa impaginazione ===== */
+.scheda { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 24px; padding: 88px var(--margine) clamp(80px, 9vw, 140px); }
+.scheda-colonna-visore { grid-column: 1 / 9; position: sticky; top: 72px; align-self: start; }
+.scheda-visore { height: calc(100vh - 180px); min-height: 360px; cursor: grab; }
+.scheda-visore canvas { display: block; }
+.scheda-pannello { grid-column: 9 / 13; padding-top: clamp(16px, 5vh, 60px); }
+.scheda-pannello .titolo-caratteristica { font-size: clamp(44px, 4.8vw, 76px); }
+.scheda-pannello .corpo-caratteristica { margin-bottom: 20px; }
+.scheda-misure { margin: 0; color: var(--rosso); font-weight: 600; }
+.nota-prova { font-size: 14px; line-height: 1.5; margin: 10px 0 0; }
+.btn-foglio { background: none; border: 2px solid var(--grafite); color: var(--grafite); font: inherit; font-weight: 600; padding: 12px 22px; cursor: pointer; }
+.btn-foglio:hover { background: var(--rosso); border-color: var(--rosso); color: #fff; }
+.link-foglio { color: var(--grafite); font-weight: 600; }
 
-/* il titolo e il sottotitolo in cima alla pagina entrano con una leggera
-   dissolvenza verso l'alto invece di apparire di colpo */
-.prima-row h1,
-.prima-row h2 {
-    animation: comparsa-dolce 0.8s cubic-bezier(.16,.84,.44,1) both;
+@media (max-width: 900px) {
+    .catalogo-testa .titolo-sezione, .catalogo-testa .corpo-caratteristica { grid-column: 1 / 13; }
+    .catalogo-testa .corpo-caratteristica { margin-top: 16px; }
+    .catalogo-grid { grid-template-columns: 1fr 1fr; }
+    .catalogo-mio .catalogo-viewer { aspect-ratio: 4 / 3; }
+    .scheda-colonna-visore, .scheda-pannello { grid-column: 1 / 13; }
+    .scheda { display: flex; flex-direction: column; padding-top: 64px; }
+    .scheda-colonna-visore { position: relative; background: var(--carta); }
+    .scheda-visore { height: min(70vw, 40svh); min-height: 0; }
+    .scheda-colonna-visore .btn-foglio { position: absolute; right: 0; bottom: 8px; padding: 10px 16px; background: var(--carta); }
+    .scheda-colonna-visore .btn-foglio:hover { background: var(--carta); border-color: var(--grafite); color: var(--grafite); }
 }
-
-.prima-row h2 {
-    animation-delay: 0.08s;
+@media (max-width: 900px) and (min-height: 600px) {
+    .scheda-colonna-visore { position: sticky; top: 64px; z-index: 2; align-self: stretch; }
 }
-
-@keyframes comparsa-dolce {
-    from {
-        opacity: 0;
-        transform: translateY(14px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .prima-row h1,
-    .prima-row h2 {
-        animation: none;
-    }
-}
-
-/* ===== griglia delle schede ===== */
-.catalogo-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-    gap: 40px 28px;
-}
-
-.catalogo-card {
-    display: flex;
-    flex-direction: column;
-    color: inherit;
-    text-decoration: none;
-    /* comparsa delle card quando entrano nello schermo: catalogo.js aggiunge
-       "visibile" alla scheda tramite lo stesso IntersectionObserver che avvia
-       l'anteprima 3D, quindi i due movimenti partono insieme */
-    opacity: 0;
-    transform: translateY(28px);
-    transition: opacity 0.7s cubic-bezier(.16,.84,.44,1),
-                transform 0.7s cubic-bezier(.16,.84,.44,1);
-}
-
-.catalogo-card.visibile {
-    opacity: 1;
-    transform: translateY(0);
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .catalogo-card {
-        opacity: 1;
-        transform: none;
-        transition: none;
-    }
-}
-
-.catalogo-titolo {
-    position: relative;
-    display: inline-block;
-}
-
-/* una sottolineatura che si allunga invece del solito text-decoration */
-.catalogo-titolo::after {
-    content: '';
-    display: block;
-    width: 0;
-    height: 2px;
-    background: var(--accento);
-    transition: width 0.3s ease;
-}
-
-.catalogo-card:hover .catalogo-titolo::after {
-    width: 100%;
-}
-
-.catalogo-card.cliccabile {
-    cursor: pointer;
-}
-
-/* ===== riquadro con l'anteprima 3D che ruota =====
-   stesso sfondo neutro per TUTTI i riquadri, compreso quello "non disponibile":
-   prima il file non convertito aveva uno sfondo chiaro mentre tutti gli altri
-   erano scurissimi, un salto di tono che rendeva il catalogo incoerente */
-.catalogo-viewer {
-    position: relative;
-    aspect-ratio: 1 / 1;
-    border-radius: 18px;
-    background: #d8d4c9;
-    overflow: hidden;
-    margin-bottom: 16px;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
-    transition: transform 0.45s cubic-bezier(.16,.84,.44,1),
-                box-shadow 0.45s cubic-bezier(.16,.84,.44,1);
-}
-
-.catalogo-card:hover .catalogo-viewer {
-    transform: translateY(-6px) scale(1.025);
-    box-shadow: 0 22px 36px -12px rgba(0, 0, 0, 0.28);
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .catalogo-viewer {
-        transition: none;
-    }
-    .catalogo-card:hover .catalogo-viewer {
-        transform: none;
-    }
-}
-
-.catalogo-viewer canvas {
-    display: block;
-    width: 100% !important;
-    height: 100% !important;
-}
-
-/* scritta "Caricamento…" finché il modello non è pronto, con un leggero pulsare */
-.catalogo-viewer[data-src]:not(.pronto)::before {
-    content: "Caricamento…";
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: rgba(0, 0, 0, 0.35);
-    font-size: 13px;
-    letter-spacing: 0.04em;
-    animation: pulsare 1.6s ease-in-out infinite;
-}
-
-@keyframes pulsare {
-    0%, 100% { opacity: 0.4; }
-    50% { opacity: 1; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .catalogo-viewer[data-src]:not(.pronto)::before {
-        animation: none;
-    }
-}
-
-/* riquadro per i modelli che non si possono ancora mostrare (es. file non convertito in glTF):
-   stesso sfondo neutro degli altri, cambia solo il contenuto (testo invece del canvas 3D) */
-.catalogo-viewer.non-disponibile {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.catalogo-avviso {
-    color: rgba(0, 0, 0, 0.55);
-    font-size: 13px;
-    line-height: 18px;
-    text-align: center;
-    padding: 0 22px;
-    margin: 0;
-}
-
-.catalogo-titolo {
-    font-size: 18px;
-    line-height: 24px;
-    margin: 0 0 6px 0;
-}
-
-.catalogo-descrizione {
-    font-size: 14px;
-    line-height: 20px;
-    color: rgba(0, 0, 0, 0.65);
-    margin: 0;
-}
-
-.catalogo-file {
-    display: block;
-    margin-top: 6px;
-    font-size: 12px;
-    color: rgba(0, 0, 0, 0.4);
-}
-
-/* ===== pagina di dettaglio di un singolo modello (scheda.html) ===== */
-.link-indietro {
-    color: rgba(0, 0, 0, 0.6);
-    text-decoration: none;
-    font-size: 14px;
-}
-
-.link-indietro:hover {
-    color: var(--accento);
-}
-
-/* stesso sfondo neutro della griglia del catalogo, al posto dello sfondo scuro di .visore */
-.scheda-visore {
-    background: #d8d4c9;
-}
-
-.nota-prova {
-    font-size: 13px;
-    color: rgba(0, 0, 0, 0.5);
-    margin: 10px 0 0 0;
-}
+@media (max-width: 520px) { .catalogo-grid { grid-template-columns: 1fr; } }
 
 /* ===== prova virtuale con la fotocamera: riquadro a schermo intero ===== */
 .prova-virtuale {

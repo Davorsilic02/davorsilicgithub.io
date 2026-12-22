@@ -3,287 +3,324 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Triennale Milano – Catalogo dei modelli</title>
+  <title>Catalogo degli occhiali</title>
+  <meta name="description" content="Ventitré paia di occhiali disegnati a matita.">
+  <link rel="icon" href="img/favicon.ico" sizes="32x32">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/icona-apple.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Big+Shoulders:wght@800;900&display=swap">
   <link rel="stylesheet" href="css/bootstrap-grid.css">
   <link rel="stylesheet" href="css/stile_esercizio4.css">
-  <link rel="stylesheet" href="css/configuratore.css">
   <link rel="stylesheet" href="css/catalogo.css">
-  <!-- Three.js da CDN: "three" è la libreria, "three/addons/" sono gli strumenti extra (controlli, loader...) -->
-  <script type="importmap">
-  {
-    "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
-    }
-  }
-  </script>
+  <link rel="stylesheet" href="css/grafite.css">
+
 </head>
-<body>
+<body class="pagina-foglio pagina-interna">
+
+  <!-- ===== navigazione ===== -->
   <div class="container-fluid">
         <div class="row pt-4 pb-5 mb-5 align-items-center">
             <div class="col-6 col-lg-2">
-              <a href="#"><img class="logo" src="img/logo-triennale.svg" alt="Triennale Milano"></a>
+              <a href="index.html" class="logo-ds" aria-label="Grafite, pagina iniziale"><img src="img/logo-ds.svg" alt="" width="17" height="32"></a>
             </div>
             <div class="col-lg-9 nav-wrapper d-none d-lg-block">
                 <ul class="nav-list">
-                      <li class="nav-item">
-                          <a href="#" class="nav-link selected"><strong>Mostre</strong></a>
-                      </li>
-                      <li class="nav-item">
-                          <a href="#" class="nav-link">Museo del <strong>Design</strong></a>
-                      </li>
-                      <li class="nav-item">
-                          <a href="#" class="nav-link"><strong>Teatro</strong></a>
-                      </li>
-                      <li class="nav-item">
-                          <a href="#" class="nav-link"><strong>Visita</strong></a>
-                      </li>
+                      <li class="nav-item"><a href="index.html" class="nav-link">Grafite</a></li>
+                      <li class="nav-item"><a href="catalogo.html" class="nav-link selected" aria-current="page">Catalogo</a></li>
+                      <li class="nav-item"><a href="occhiali.html" class="nav-link">Configuratore</a></li>
                 </ul>
             </div>
             <div class="col-6 col-lg-1 d-flex justify-content-end align-items-center">
-              <button class="btn btn-cerca">Cerca</button>
-              <button class="btn btn-menu d-block d-lg-none">Menu</button>
+              <button type="button" class="btn btn-menu d-block d-lg-none">Menu</button>
             </div>
         </div>
 
         <div class="mobile-nav-wrapper d-lg-none">
-                 <button class="btn btn-close mb-3">Close</button>
+                 <button type="button" class="btn btn-close mb-3">Chiudi</button>
                 <ul class="nav-list">
-                      <li class="nav-item">
-                          <a href="#" class="nav-link">Home</a>
-                      </li>
-                      <li class="nav-item">
-                          <a href="#" class="nav-link selected"><strong>Mostre</strong></a>
-                      </li>
-                      <li class="nav-item">
-                          <a href="#" class="nav-link">Museo del <strong>Design</strong></a>
-                      </li>
-                      <li class="nav-item">
-                          <a href="#" class="nav-link"><strong>Teatro</strong></a>
-                      </li>
-                      <li class="nav-item">
-                          <a href="#" class="nav-link"><strong>Visita</strong></a>
-                      </li>
+                      <li class="nav-item"><a href="index.html" class="nav-link">Grafite</a></li>
+                      <li class="nav-item"><a href="catalogo.html" class="nav-link selected" aria-current="page">Catalogo</a></li>
+                      <li class="nav-item"><a href="occhiali.html" class="nav-link">Configuratore</a></li>
                 </ul>
         </div>
     </div>
 
-    <div class="container-fluid content-wrapper">
-
-          <div class="row prima-row mb-5">
-                <div class="col-12 col-sm-6 mb-3 mb-md-0">
-                    <h1 class="font-3">Catalogo dei modelli</h1>
-                </div>
-                <div class="col-12 col-sm-5">
-                    <h2 class="font-2 color-gray font-normal">Ventiquattro file .glb, ognuno con la sua anteprima che ruota lentamente su se stessa</h2>
-                </div>
-          </div>
-
-          <div class="row mb-5 pt-3">
-              <div class="col-12 testo-colonne">
-                  Qui sono raccolti tutti i modelli 3D presenti nel progetto: le proposte di occhiali realizzate da ogni studente, più i due modelli usati nelle pagine del configuratore. Ogni riquadro carica l'anteprima solo quando entra nello schermo, così da non tenere troppi modelli aperti insieme.
-              </div>
-          </div>
-
-    </div>
-
-    <!-- ===== catalogo: le proposte di occhiali ===== -->
-    <div class="container content-wrapper sezione-catalogo">
-
-        <div class="row">
-            <div class="col-12">
-                <h2 class="font-3 catalogo-sottotitolo">Le proposte di occhiali</h2>
-            </div>
+    <main class="catalogo">
+        <div class="catalogo-testa">
+            <h1 class="titolo-sezione">Catalogo</h1>
+            <p class="corpo-caratteristica">Ventitré paia di occhiali.</p>
         </div>
-
+        <!-- le descrizioni nascoste sono i testi delle schede: scheda.js le legge da qui -->
         <div class="catalogo-grid">
 
-            <article class="catalogo-card">
-                <div class="catalogo-viewer" data-src="glb/demariniadele.glb"></div>
-                <h3 class="catalogo-titolo">Adele De Marini</h3>
-                <p class="catalogo-descrizione">Montatura e lenti in plastica ridotte all'essenziale, divise in due sole parti: le aste e la lente. Lo stesso file, non personalizzato nei colori, torna identico anche nelle proposte di Francesca Galli e di Giulia.</p>
-                <span class="catalogo-file">demariniadele.glb</span>
+            <article class="catalogo-card catalogo-mio">
+                <a href="index.html">
+                    <div class="catalogo-viewer" data-src="glb/occhiale-3dm.glb" data-gira="img/catalogo/occhiale-3dm-gira.webp">
+                        <img src="img/catalogo/occhiale-3dm-disegno.webp" width="960" height="720" alt="Gli occhiali di Davor Silic, disegnati a matita" fetchpriority="high">
+                        <span class="catalogo-vero" aria-hidden="true"></span>
+                    </div>
+                    <h2 class="catalogo-titolo">Davor Silic</h2>
+                    <p class="catalogo-nota">Grafite, il modello di questo sito</p>
+                </a>
+                <p class="catalogo-descrizione" hidden>Grafite: montatura e lente color grafite, un nasello chiaro e cerniere in metallo. Il modello nasce in Rhino ed è scomposto in 17 pezzi.</p>
             </article>
 
             <article class="catalogo-card">
-                <div class="catalogo-viewer" data-src="glb/alessandromorri.glb"></div>
-                <h3 class="catalogo-titolo">Alessandro Morri</h3>
-                <p class="catalogo-descrizione">Il modello più scomposto del catalogo: 581 parti, colorate in verde, rosso, nero, grigio e blu, senza nomi assegnati ai singoli elementi. Lo stesso identico file compare anche come proposta di Linda Garnaroli.</p>
-                <span class="catalogo-file">alessandromorri.glb</span>
+                <a href="scheda.html?file=glb%2Fdemariniadele.glb">
+                    <div class="catalogo-viewer" data-src="glb/demariniadele.glb" data-gira="img/catalogo/demariniadele-gira.webp">
+                        <img src="img/catalogo/demariniadele-disegno.webp" width="960" height="720" alt="Gli occhiali di Adele De Marini, disegnati a matita" loading="lazy">
+                        <span class="catalogo-vero" aria-hidden="true"></span>
+                    </div>
+                    <h2 class="catalogo-titolo">Adele De Marini</h2>
+                </a>
+                <p class="catalogo-descrizione" hidden>Montatura e lenti in plastica ridotte all'essenziale, divise in due sole parti: le aste e la lente. Lo stesso file, non personalizzato nei colori, torna identico anche nelle proposte di Francesca Galli e di Giulia.</p>
             </article>
 
             <article class="catalogo-card">
-                <div class="catalogo-viewer" data-src="glb/AnnaPorcellini.glb"></div>
-                <h3 class="catalogo-titolo">Anna Porcellini</h3>
-                <p class="catalogo-descrizione">Montatura bianca con dettagli arancioni e finiture metalliche grigie; lenti, gommini, ferramenta, aste e struttura sono modellati come componenti distinte. La stessa combinazione torna, con un file separato, nelle due versioni firmate Takwa Guezguez.</p>
-                <span class="catalogo-file">AnnaPorcellini.glb</span>
+                <a href="scheda.html?file=glb%2Falessandromorri.glb">
+                    <div class="catalogo-viewer" data-src="glb/alessandromorri.glb" data-gira="img/catalogo/alessandromorri-gira.webp">
+                        <img src="img/catalogo/alessandromorri-disegno.webp" width="960" height="720" alt="Gli occhiali di Alessandro Morri, disegnati a matita" loading="lazy">
+                        <span class="catalogo-vero" aria-hidden="true"></span>
+                    </div>
+                    <h2 class="catalogo-titolo">Alessandro Morri</h2>
+                </a>
+                <p class="catalogo-descrizione" hidden>Il modello più scomposto del catalogo: 581 parti, colorate in verde, rosso, nero, grigio e blu, senza nomi assegnati ai singoli elementi. Lo stesso identico file compare anche come proposta di Linda Garnaroli.</p>
             </article>
 
             <article class="catalogo-card">
-                <div class="catalogo-viewer" data-src="glb/camilasaraviaruiz.glb"></div>
-                <h3 class="catalogo-titolo">Camila Saravia Ruiz</h3>
-                <p class="catalogo-descrizione">Gli occhiali sono mostrati indossati su una testa stilizzata e semi-trasparente: lenti blu trasparenti e montatura quasi nera, scomposta in oltre cento dettagli. Convertito da un file Rhino originale, come il modello di Federica Cancello.</p>
-                <span class="catalogo-file">camilasaraviaruiz.glb</span>
+                <a href="scheda.html?file=glb%2FAnnaPorcellini.glb">
+                    <div class="catalogo-viewer" data-src="glb/AnnaPorcellini.glb" data-gira="img/catalogo/annaporcellini-gira.webp">
+                        <img src="img/catalogo/annaporcellini-disegno.webp" width="960" height="720" alt="Gli occhiali di Anna Porcellini, disegnati a matita" loading="lazy">
+                        <span class="catalogo-vero" aria-hidden="true"></span>
+                    </div>
+                    <h2 class="catalogo-titolo">Anna Porcellini</h2>
+                </a>
+                <p class="catalogo-descrizione" hidden>Montatura bianca con dettagli arancioni e finiture metalliche grigie; lenti, gommini, ferramenta, aste e struttura sono modellati come componenti distinte. La stessa combinazione torna, con un file separato, nelle due versioni firmate Takwa Guezguez.</p>
             </article>
 
             <article class="catalogo-card">
-                <div class="catalogo-viewer" data-src="glb/davidesebastianelli.glb"></div>
-                <h3 class="catalogo-titolo">Davide Sebastianelli</h3>
-                <p class="catalogo-descrizione">Montatura in plastica nera opaca con un accento blu e una lente chiara; la struttura è divisa in montatura, occhiale e lente su 27 parti. Lo stesso file torna come proposta di Luigi Boccarossa.</p>
-                <span class="catalogo-file">davidesebastianelli.glb</span>
+                <a href="scheda.html?file=glb%2Fcamilasaraviaruiz.glb">
+                    <div class="catalogo-viewer" data-src="glb/camilasaraviaruiz.glb" data-gira="img/catalogo/camilasaraviaruiz-gira.webp">
+                        <img src="img/catalogo/camilasaraviaruiz-disegno.webp" width="960" height="720" alt="Gli occhiali di Camila Saravia Ruiz, disegnati a matita" loading="lazy">
+                        <span class="catalogo-vero" aria-hidden="true"></span>
+                    </div>
+                    <h2 class="catalogo-titolo">Camila Saravia Ruiz</h2>
+                </a>
+                <p class="catalogo-descrizione" hidden>Gli occhiali sono mostrati indossati su una testa stilizzata e semi-trasparente: lenti blu trasparenti e montatura quasi nera, scomposta in oltre cento dettagli. Convertito da un file Rhino originale, come il modello di Federica Cancello.</p>
             </article>
 
             <article class="catalogo-card">
-                <div class="catalogo-viewer" data-src="glb/fabbri_Edoardo.glb"></div>
-                <h3 class="catalogo-titolo">Edoardo Fabbri</h3>
-                <p class="catalogo-descrizione">Montatura rosso scuro con lenti chiare e semitrasparenti, modellata come un unico blocco: il nodo del modello conserva ancora il nome «Occhiali Carnevali Fabbri», segno di un file nato da un lavoro condiviso.</p>
-                <span class="catalogo-file">fabbri_Edoardo.glb</span>
+                <a href="scheda.html?file=glb%2Fdavidesebastianelli.glb">
+                    <div class="catalogo-viewer" data-src="glb/davidesebastianelli.glb" data-gira="img/catalogo/davidesebastianelli-gira.webp">
+                        <img src="img/catalogo/davidesebastianelli-disegno.webp" width="960" height="720" alt="Gli occhiali di Davide Sebastianelli, disegnati a matita" loading="lazy">
+                        <span class="catalogo-vero" aria-hidden="true"></span>
+                    </div>
+                    <h2 class="catalogo-titolo">Davide Sebastianelli</h2>
+                </a>
+                <p class="catalogo-descrizione" hidden>Montatura in plastica nera opaca con un accento blu e una lente chiara; la struttura è divisa in montatura, occhiale e lente su 27 parti. Lo stesso file torna come proposta di Luigi Boccarossa.</p>
             </article>
 
             <article class="catalogo-card">
-                <div class="catalogo-viewer" data-src="glb/Eleonora_Nobili.glb"></div>
-                <h3 class="catalogo-titolo">Eleonora Nobili</h3>
-                <p class="catalogo-descrizione">Design molto scomposto, in 41 parti, nei toni del nero, del rosso scuro, del verde menta e del verde bosco; lente e interno della lente sono trattati come elementi distinti.</p>
-                <span class="catalogo-file">Eleonora_Nobili.glb</span>
+                <a href="scheda.html?file=glb%2Ffabbri_Edoardo.glb">
+                    <div class="catalogo-viewer" data-src="glb/fabbri_Edoardo.glb" data-gira="img/catalogo/fabbri-edoardo-gira.webp">
+                        <img src="img/catalogo/fabbri-edoardo-disegno.webp" width="960" height="720" alt="Gli occhiali di Edoardo Fabbri, disegnati a matita" loading="lazy">
+                        <span class="catalogo-vero" aria-hidden="true"></span>
+                    </div>
+                    <h2 class="catalogo-titolo">Edoardo Fabbri</h2>
+                </a>
+                <p class="catalogo-descrizione" hidden>Montatura rosso scuro con lenti chiare e semitrasparenti, modellata come un unico blocco: il nodo del modello conserva ancora il nome «Occhiali Carnevali Fabbri», segno di un file nato da un lavoro condiviso.</p>
             </article>
 
             <article class="catalogo-card">
-                <div class="catalogo-viewer" data-src="glb/federicacancello.glb"></div>
-                <h3 class="catalogo-titolo">Federica Cancello</h3>
-                <p class="catalogo-descrizione">Stessa impostazione del modello di Camila Saravia Ruiz: testa semi-trasparente, lenti blu e montatura quasi nera, scomposta in oltre cento parti, convertita da un file Rhino originale.</p>
-                <span class="catalogo-file">federicacancello.glb</span>
+                <a href="scheda.html?file=glb%2FEleonora_Nobili.glb">
+                    <div class="catalogo-viewer" data-src="glb/Eleonora_Nobili.glb" data-gira="img/catalogo/eleonora-nobili-gira.webp">
+                        <img src="img/catalogo/eleonora-nobili-disegno.webp" width="960" height="720" alt="Gli occhiali di Eleonora Nobili, disegnati a matita" loading="lazy">
+                        <span class="catalogo-vero" aria-hidden="true"></span>
+                    </div>
+                    <h2 class="catalogo-titolo">Eleonora Nobili</h2>
+                </a>
+                <p class="catalogo-descrizione" hidden>Design molto scomposto, in 41 parti, nei toni del nero, del rosso scuro, del verde menta e del verde bosco; lente e interno della lente sono trattati come elementi distinti.</p>
             </article>
 
             <article class="catalogo-card">
-                <div class="catalogo-viewer" data-src="glb/francescagalli.glb"></div>
-                <h3 class="catalogo-titolo">Francesca Galli</h3>
-                <p class="catalogo-descrizione">Montatura e lenti in plastica essenziale, divise in aste e lente: lo stesso file non personalizzato di Adele De Marini e di Giulia.</p>
-                <span class="catalogo-file">francescagalli.glb</span>
+                <a href="scheda.html?file=glb%2Ffedericacancello.glb">
+                    <div class="catalogo-viewer" data-src="glb/federicacancello.glb" data-gira="img/catalogo/federicacancello-gira.webp">
+                        <img src="img/catalogo/federicacancello-disegno.webp" width="960" height="720" alt="Gli occhiali di Federica Cancello, disegnati a matita" loading="lazy">
+                        <span class="catalogo-vero" aria-hidden="true"></span>
+                    </div>
+                    <h2 class="catalogo-titolo">Federica Cancello</h2>
+                </a>
+                <p class="catalogo-descrizione" hidden>Stessa impostazione del modello di Camila Saravia Ruiz: testa semi-trasparente, lenti blu e montatura quasi nera, scomposta in oltre cento parti, convertita da un file Rhino originale.</p>
             </article>
 
             <article class="catalogo-card">
-                <div class="catalogo-viewer" data-src="glb/giacomocerioni.glb"></div>
-                <h3 class="catalogo-titolo">Giacomo Cerioni</h3>
-                <p class="catalogo-descrizione">Montatura trasparente in vetro, scomposta in stanghetta destra, stanghetta sinistra e lenti: la stessa idea minimale di Jacopo Del Bianco e Gianmarco Tito, con una suddivisione leggermente diversa delle parti.</p>
-                <span class="catalogo-file">giacomocerioni.glb</span>
+                <a href="scheda.html?file=glb%2Ffrancescagalli.glb">
+                    <div class="catalogo-viewer" data-src="glb/francescagalli.glb" data-gira="img/catalogo/francescagalli-gira.webp">
+                        <img src="img/catalogo/francescagalli-disegno.webp" width="960" height="720" alt="Gli occhiali di Francesca Galli, disegnati a matita" loading="lazy">
+                        <span class="catalogo-vero" aria-hidden="true"></span>
+                    </div>
+                    <h2 class="catalogo-titolo">Francesca Galli</h2>
+                </a>
+                <p class="catalogo-descrizione" hidden>Montatura e lenti in plastica essenziale, divise in aste e lente: lo stesso file non personalizzato di Adele De Marini e di Giulia.</p>
             </article>
 
             <article class="catalogo-card">
-                <div class="catalogo-viewer" data-src="glb/gianmarcotito.glb"></div>
-                <h3 class="catalogo-titolo">Gianmarco Tito</h3>
-                <p class="catalogo-descrizione">Montatura minimale interamente in vetro trasparente, su tre sole parti: lente, stanghetta sinistra e stanghetta destra. Stesso file di Jacopo Del Bianco.</p>
-                <span class="catalogo-file">gianmarcotito.glb</span>
+                <a href="scheda.html?file=glb%2Fgiacomocerioni.glb">
+                    <div class="catalogo-viewer" data-src="glb/giacomocerioni.glb" data-gira="img/catalogo/giacomocerioni-gira.webp">
+                        <img src="img/catalogo/giacomocerioni-disegno.webp" width="960" height="720" alt="Gli occhiali di Giacomo Cerioni, disegnati a matita" loading="lazy">
+                        <span class="catalogo-vero" aria-hidden="true"></span>
+                    </div>
+                    <h2 class="catalogo-titolo">Giacomo Cerioni</h2>
+                </a>
+                <p class="catalogo-descrizione" hidden>Montatura trasparente in vetro, scomposta in stanghetta destra, stanghetta sinistra e lenti: la stessa idea minimale di Jacopo Del Bianco e Gianmarco Tito, con una suddivisione leggermente diversa delle parti.</p>
             </article>
 
             <article class="catalogo-card">
-                <div class="catalogo-viewer" data-src="glb/giuliacamasso.glb"></div>
-                <h3 class="catalogo-titolo">Giulia Camasso</h3>
-                <p class="catalogo-descrizione">Montatura in plastica su dodici elementi, lasciati senza un nome specifico per ciascuna parte: a differenza di altre proposte simili, qui non sono stati assegnati colori ai materiali.</p>
-                <span class="catalogo-file">giuliacamasso.glb</span>
+                <a href="scheda.html?file=glb%2Fgianmarcotito.glb">
+                    <div class="catalogo-viewer" data-src="glb/gianmarcotito.glb" data-gira="img/catalogo/gianmarcotito-gira.webp">
+                        <img src="img/catalogo/gianmarcotito-disegno.webp" width="960" height="720" alt="Gli occhiali di Gianmarco Tito, disegnati a matita" loading="lazy">
+                        <span class="catalogo-vero" aria-hidden="true"></span>
+                    </div>
+                    <h2 class="catalogo-titolo">Gianmarco Tito</h2>
+                </a>
+                <p class="catalogo-descrizione" hidden>Montatura minimale interamente in vetro trasparente, su tre sole parti: lente, stanghetta sinistra e stanghetta destra. Stesso file di Jacopo Del Bianco.</p>
             </article>
 
             <article class="catalogo-card">
-                <div class="catalogo-viewer" data-src="glb/3d_occhiali_giuli.glb"></div>
-                <h3 class="catalogo-titolo">Giulia</h3>
-                <p class="catalogo-descrizione">Montatura e lenti in plastica essenziale, divise in aste e lente: stesso file, non personalizzato, delle proposte di Adele De Marini e Francesca Galli.</p>
-                <span class="catalogo-file">3d_occhiali_giuli.glb</span>
+                <a href="scheda.html?file=glb%2Fgiuliacamasso.glb">
+                    <div class="catalogo-viewer" data-src="glb/giuliacamasso.glb" data-gira="img/catalogo/giuliacamasso-gira.webp">
+                        <img src="img/catalogo/giuliacamasso-disegno.webp" width="960" height="720" alt="Gli occhiali di Giulia Camasso, disegnati a matita" loading="lazy">
+                        <span class="catalogo-vero" aria-hidden="true"></span>
+                    </div>
+                    <h2 class="catalogo-titolo">Giulia Camasso</h2>
+                </a>
+                <p class="catalogo-descrizione" hidden>Montatura in plastica su dodici elementi, lasciati senza un nome specifico per ciascuna parte: a differenza di altre proposte simili, qui non sono stati assegnati colori ai materiali.</p>
             </article>
 
             <article class="catalogo-card">
-                <div class="catalogo-viewer" data-src="glb/Jacopo_Del_Bianco.glb"></div>
-                <h3 class="catalogo-titolo">Jacopo Del Bianco</h3>
-                <p class="catalogo-descrizione">Montatura minimale interamente in vetro trasparente, su tre sole parti: lente, stanghetta sinistra e stanghetta destra. Stesso file di Gianmarco Tito.</p>
-                <span class="catalogo-file">Jacopo_Del_Bianco.glb</span>
+                <a href="scheda.html?file=glb%2F3d_occhiali_giuli.glb">
+                    <div class="catalogo-viewer" data-src="glb/3d_occhiali_giuli.glb" data-gira="img/catalogo/3d-occhiali-giuli-gira.webp">
+                        <img src="img/catalogo/3d-occhiali-giuli-disegno.webp" width="960" height="720" alt="Gli occhiali di Giulia, disegnati a matita" loading="lazy">
+                        <span class="catalogo-vero" aria-hidden="true"></span>
+                    </div>
+                    <h2 class="catalogo-titolo">Giulia</h2>
+                </a>
+                <p class="catalogo-descrizione" hidden>Montatura e lenti in plastica essenziale, divise in aste e lente: stesso file, non personalizzato, delle proposte di Adele De Marini e Francesca Galli.</p>
             </article>
 
             <article class="catalogo-card">
-                <div class="catalogo-viewer" data-src="glb/lindagarnaroli.glb"></div>
-                <h3 class="catalogo-titolo">Linda Garnaroli</h3>
-                <p class="catalogo-descrizione">Come nel modello di Alessandro Morri: 581 parti colorate in verde, rosso, nero, grigio e blu, senza nomi assegnati ai singoli elementi. Il file è identico al suo.</p>
-                <span class="catalogo-file">lindagarnaroli.glb</span>
+                <a href="scheda.html?file=glb%2FJacopo_Del_Bianco.glb">
+                    <div class="catalogo-viewer" data-src="glb/Jacopo_Del_Bianco.glb" data-gira="img/catalogo/jacopo-del-bianco-gira.webp">
+                        <img src="img/catalogo/jacopo-del-bianco-disegno.webp" width="960" height="720" alt="Gli occhiali di Jacopo Del Bianco, disegnati a matita" loading="lazy">
+                        <span class="catalogo-vero" aria-hidden="true"></span>
+                    </div>
+                    <h2 class="catalogo-titolo">Jacopo Del Bianco</h2>
+                </a>
+                <p class="catalogo-descrizione" hidden>Montatura minimale interamente in vetro trasparente, su tre sole parti: lente, stanghetta sinistra e stanghetta destra. Stesso file di Gianmarco Tito.</p>
             </article>
 
             <article class="catalogo-card">
-                <div class="catalogo-viewer" data-src="glb/lucagiorgetti.glb"></div>
-                <h3 class="catalogo-titolo">Luca Giorgetti</h3>
-                <p class="catalogo-descrizione">Montatura compatta, in sole otto parti, con cinque colori vivaci: blu, rosso, verde, ciano e arancione.</p>
-                <span class="catalogo-file">lucagiorgetti.glb</span>
+                <a href="scheda.html?file=glb%2Flindagarnaroli.glb">
+                    <div class="catalogo-viewer" data-src="glb/lindagarnaroli.glb" data-gira="img/catalogo/lindagarnaroli-gira.webp">
+                        <img src="img/catalogo/lindagarnaroli-disegno.webp" width="960" height="720" alt="Gli occhiali di Linda Garnaroli, disegnati a matita" loading="lazy">
+                        <span class="catalogo-vero" aria-hidden="true"></span>
+                    </div>
+                    <h2 class="catalogo-titolo">Linda Garnaroli</h2>
+                </a>
+                <p class="catalogo-descrizione" hidden>Come nel modello di Alessandro Morri: 581 parti colorate in verde, rosso, nero, grigio e blu, senza nomi assegnati ai singoli elementi. Il file è identico al suo.</p>
             </article>
 
             <article class="catalogo-card">
-                <div class="catalogo-viewer" data-src="glb/luigiboccarossa.glb"></div>
-                <h3 class="catalogo-titolo">Luigi Boccarossa</h3>
-                <p class="catalogo-descrizione">Stessa combinazione del modello di Davide Sebastianelli: montatura nera opaca con un accento blu, divisa in montatura, occhiale e lente. Il file è identico al suo.</p>
-                <span class="catalogo-file">luigiboccarossa.glb</span>
+                <a href="scheda.html?file=glb%2Flucagiorgetti.glb">
+                    <div class="catalogo-viewer" data-src="glb/lucagiorgetti.glb" data-gira="img/catalogo/lucagiorgetti-gira.webp">
+                        <img src="img/catalogo/lucagiorgetti-disegno.webp" width="960" height="720" alt="Gli occhiali di Luca Giorgetti, disegnati a matita" loading="lazy">
+                        <span class="catalogo-vero" aria-hidden="true"></span>
+                    </div>
+                    <h2 class="catalogo-titolo">Luca Giorgetti</h2>
+                </a>
+                <p class="catalogo-descrizione" hidden>Montatura compatta, in sole otto parti, con cinque colori vivaci: blu, rosso, verde, ciano e arancione.</p>
             </article>
 
             <article class="catalogo-card">
-                <div class="catalogo-viewer" data-src="glb/martinacarnevali.glb"></div>
-                <h3 class="catalogo-titolo">Martina Carnevali</h3>
-                <p class="catalogo-descrizione">Montatura nei toni del terracotta, con stanghette in un rosso più scuro e un dettaglio quasi bianco, su una struttura di 28 parti.</p>
-                <span class="catalogo-file">martinacarnevali.glb</span>
+                <a href="scheda.html?file=glb%2Fluigiboccarossa.glb">
+                    <div class="catalogo-viewer" data-src="glb/luigiboccarossa.glb" data-gira="img/catalogo/luigiboccarossa-gira.webp">
+                        <img src="img/catalogo/luigiboccarossa-disegno.webp" width="960" height="720" alt="Gli occhiali di Luigi Boccarossa, disegnati a matita" loading="lazy">
+                        <span class="catalogo-vero" aria-hidden="true"></span>
+                    </div>
+                    <h2 class="catalogo-titolo">Luigi Boccarossa</h2>
+                </a>
+                <p class="catalogo-descrizione" hidden>Stessa combinazione del modello di Davide Sebastianelli: montatura nera opaca con un accento blu, divisa in montatura, occhiale e lente. Il file è identico al suo.</p>
             </article>
 
             <article class="catalogo-card">
-                <div class="catalogo-viewer" data-src="glb/SofiaBezzicheri.glb"></div>
-                <h3 class="catalogo-titolo">Sofia Bezzicheri</h3>
-                <p class="catalogo-descrizione">Stessa palette del modello di Eleonora Nobili — nero, rosso scuro, verde menta e verde bosco — ma qui le 41 parti del modello non sono etichettate singolarmente.</p>
-                <span class="catalogo-file">SofiaBezzicheri.glb</span>
+                <a href="scheda.html?file=glb%2Fmartinacarnevali.glb">
+                    <div class="catalogo-viewer" data-src="glb/martinacarnevali.glb" data-gira="img/catalogo/martinacarnevali-gira.webp">
+                        <img src="img/catalogo/martinacarnevali-disegno.webp" width="960" height="720" alt="Gli occhiali di Martina Carnevali, disegnati a matita" loading="lazy">
+                        <span class="catalogo-vero" aria-hidden="true"></span>
+                    </div>
+                    <h2 class="catalogo-titolo">Martina Carnevali</h2>
+                </a>
+                <p class="catalogo-descrizione" hidden>Montatura nei toni del terracotta, con stanghette in un rosso più scuro e un dettaglio quasi bianco, su una struttura di 28 parti.</p>
             </article>
 
             <article class="catalogo-card">
-                <div class="catalogo-viewer" data-src="glb/takwaguezguez.glb"></div>
-                <h3 class="catalogo-titolo">Takwa Guezguez</h3>
-                <p class="catalogo-descrizione">Montatura bianca con dettagli arancioni e finiture metalliche grigie; lenti, gommini, ferramenta, aste e struttura come parti distinte — la stessa combinazione del modello di Anna Porcellini.</p>
-                <span class="catalogo-file">takwaguezguez.glb</span>
+                <a href="scheda.html?file=glb%2FSofiaBezzicheri.glb">
+                    <div class="catalogo-viewer" data-src="glb/SofiaBezzicheri.glb" data-gira="img/catalogo/sofiabezzicheri-gira.webp">
+                        <img src="img/catalogo/sofiabezzicheri-disegno.webp" width="960" height="720" alt="Gli occhiali di Sofia Bezzicheri, disegnati a matita" loading="lazy">
+                        <span class="catalogo-vero" aria-hidden="true"></span>
+                    </div>
+                    <h2 class="catalogo-titolo">Sofia Bezzicheri</h2>
+                </a>
+                <p class="catalogo-descrizione" hidden>Stessa palette del modello di Eleonora Nobili — nero, rosso scuro, verde menta e verde bosco — ma qui le 41 parti del modello non sono etichettate singolarmente.</p>
             </article>
 
             <article class="catalogo-card">
-                <div class="catalogo-viewer" data-src="glb/valentinavicinanza.glb"></div>
-                <h3 class="catalogo-titolo">Valentina Vicinanza</h3>
-                <p class="catalogo-descrizione">Modello molto denso, quasi 600 nodi, che porta con sé anche elementi tecnici del disegno Rhino originale — quote, tavole e curve di silhouette — insieme alla montatura nei toni del nero, rosso, grigio e arancione.</p>
-                <span class="catalogo-file">valentinavicinanza.glb</span>
+                <a href="scheda.html?file=glb%2Ftakwaguezguez.glb">
+                    <div class="catalogo-viewer" data-src="glb/takwaguezguez.glb" data-gira="img/catalogo/takwaguezguez-gira.webp">
+                        <img src="img/catalogo/takwaguezguez-disegno.webp" width="960" height="720" alt="Gli occhiali di Takwa Guezguez, disegnati a matita" loading="lazy">
+                        <span class="catalogo-vero" aria-hidden="true"></span>
+                    </div>
+                    <h2 class="catalogo-titolo">Takwa Guezguez</h2>
+                </a>
+                <p class="catalogo-descrizione" hidden>Montatura bianca con dettagli arancioni e finiture metalliche grigie; lenti, gommini, ferramenta, aste e struttura come parti distinte — la stessa combinazione del modello di Anna Porcellini.</p>
             </article>
 
             <article class="catalogo-card">
-                <div class="catalogo-viewer" data-src="glb/mongiustiviola.glb"></div>
-                <h3 class="catalogo-titolo">Viola Mongiusti</h3>
-                <p class="catalogo-descrizione">Montatura multicolore — blu, ciano, rosso, verde e arancione — scomposta per funzione: davanti, dietro, appoggio naso, lente e stanghette.</p>
-                <span class="catalogo-file">mongiustiviola.glb</span>
+                <a href="scheda.html?file=glb%2Fvalentinavicinanza.glb">
+                    <div class="catalogo-viewer" data-src="glb/valentinavicinanza.glb" data-gira="img/catalogo/valentinavicinanza-gira.webp">
+                        <img src="img/catalogo/valentinavicinanza-disegno.webp" width="960" height="720" alt="Gli occhiali di Valentina Vicinanza, disegnati a matita" loading="lazy">
+                        <span class="catalogo-vero" aria-hidden="true"></span>
+                    </div>
+                    <h2 class="catalogo-titolo">Valentina Vicinanza</h2>
+                </a>
+                <p class="catalogo-descrizione" hidden>Modello molto denso, quasi 600 nodi, che porta con sé anche elementi tecnici del disegno Rhino originale — quote, tavole e curve di silhouette — insieme alla montatura nei toni del nero, rosso, grigio e arancione.</p>
+            </article>
+
+            <article class="catalogo-card">
+                <a href="scheda.html?file=glb%2Fmongiustiviola.glb">
+                    <div class="catalogo-viewer" data-src="glb/mongiustiviola.glb" data-gira="img/catalogo/mongiustiviola-gira.webp">
+                        <img src="img/catalogo/mongiustiviola-disegno.webp" width="960" height="720" alt="Gli occhiali di Viola Mongiusti, disegnati a matita" loading="lazy">
+                        <span class="catalogo-vero" aria-hidden="true"></span>
+                    </div>
+                    <h2 class="catalogo-titolo">Viola Mongiusti</h2>
+                </a>
+                <p class="catalogo-descrizione" hidden>Montatura multicolore — blu, ciano, rosso, verde e arancione — scomposta per funzione: davanti, dietro, appoggio naso, lente e stanghette.</p>
             </article>
 
         </div>
-    </div>
+    </main>
 
-    <!-- ===== catalogo: i modelli usati nelle pagine del configuratore ===== -->
-    <div class="container content-wrapper sezione-catalogo">
-
-        <div class="row">
-            <div class="col-12">
-                <h2 class="font-3 catalogo-sottotitolo">Anche nel sito</h2>
+    <footer class="piede-grafite">
+        <div class="interno">
+            <div class="piede-link">
+                <a href="index.html">Grafite</a>
+                <a href="catalogo.html">Catalogo</a>
+                <a href="occhiali.html">Configuratore</a>
             </div>
         </div>
+    </footer>
 
-        <div class="catalogo-grid">
-
-            <article class="catalogo-card" data-href="occhiali.html">
-                <div class="catalogo-viewer" data-src="glb/occhiale-3dm.glb"></div>
-                <h3 class="catalogo-titolo">Modello Oakley (prototipo)</h3>
-                <p class="catalogo-descrizione">Il modello di riferimento usato nel <a href="occhiali.html">configuratore degli occhiali</a>: montatura blu scuro con un dettaglio crema, lenti blu trasparenti e minuteria in metallo nero, esportato da Rhino con 19 mesh.</p>
-                <span class="catalogo-file">occhiale-3dm.glb</span>
-            </article>
-
-            <article class="catalogo-card" data-href="index.html">
-                <div class="catalogo-viewer" data-src="glb/ph5.glb"></div>
-                <h3 class="catalogo-titolo">Lampada PH5</h3>
-                <p class="catalogo-descrizione">L'unico modello del catalogo che non è un occhiale: la lampada di Poul Henningsen usata nella <a href="index.html">pagina della mostra «Luce del Nord»</a>.</p>
-                <span class="catalogo-file">ph5.glb</span>
-            </article>
-
-        </div>
-    </div>
-
-    <!-- qui si inserisce il codice JavaScript -->
     <script type="module" src="js/catalogo.js"></script>
 
 </body>

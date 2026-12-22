@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { Matita } from './matita.js';
+import { caricaModello } from './modelli.js';
 
 document.addEventListener('DOMContentLoaded', function() {
     const btnMenu = document.querySelector('.btn-menu');
@@ -40,37 +40,6 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 
-/* alcuni file hanno, insieme agli occhiali, una parte estranea molto più grande di
-   loro (una testa su cui sono indossati, o il piedistallo d'appoggio di Rhino):
-   la nascondiamo per coerenza con la scheda, che vuole mostrare solo l'occhiale
-   (stessa lista usata in catalogo.js) */
-const NODI_DA_NASCONDERE = {
-    'glb/camilasaraviaruiz.glb': ['testa_sx', 'testa_dx'],
-    'glb/federicacancello.glb': ['testa_sx', 'testa_dx'],
-    'glb/occhiale-3dm.glb': ['mesh-0']
-};
-
-/* diversi file portano con sé anche le linee di quotatura/costruzione del disegno CAD
-   originale (fino a 569 segmenti in alcuni casi): non sono triangoli pieni ma segmenti
-   (THREE.Line), e si vedono come righe sottili vaganti sullo sfondo — le togliamo da
-   ogni modello (stessa pulizia fatta in catalogo.js) */
-function rimuoviLineeEPunti(modello) {
-    const daRimuovere = [];
-    modello.traverse(function(nodo) {
-        if (nodo.isLine || nodo.isPoints) {
-            daRimuovere.push(nodo);
-        }
-    });
-    daRimuovere.forEach(function(nodo) {
-        nodo.parent.remove(nodo);
-    });
-}
-
-/* stessa palette di default usata in catalogo.js: ai materiali senza nessun colore
-   assegnato (niente baseColorFactor, niente texture — restano bianco plastica)
-   diamo un colore invece di lasciarli bianchi */
-const PALETTE_DEFAULT = ['#ddb892', '#9c6644', '#91171f', '#588157', '#3a5a40', '#6b8aa6', '#caa976', '#413c58'];
-
 /* pannello "Colore per componente": solo 6 colori base da scegliere, niente più
    la famiglia estesa di sfumature */
 const PALETTE_SCELTA = [
@@ -82,125 +51,8 @@ const PALETTE_SCELTA = [
     { hex: '#c9a227', nome: 'Giallo' }
 ];
 
-function assegnaColoriDiDefault(modello) {
-    const materialiVisti = new Set();
-    let indice = 0;
-    modello.traverse(function(nodo) {
-        if (!nodo.isMesh || !nodo.material) {
-            return;
-        }
-        const materiali = Array.isArray(nodo.material) ? nodo.material : [nodo.material];
-        materiali.forEach(function(materiale) {
-            if (!materiale || !materiale.color || materialiVisti.has(materiale.uuid)) {
-                return;
-            }
-            materialiVisti.add(materiale.uuid);
-            // la soglia è volutamente altissima: un baseColorFactor ASSENTE nel file
-            // dà sempre bianco ESATTO (1,1,1); un bianco scelto apposta (come il
-            // "Plastic" quasi bianco di Anna Porcellini, 0.957) non deve essere toccato
-            const eBiancoNonImpostato = materiale.color.r > 0.999 && materiale.color.g > 0.999 && materiale.color.b > 0.999;
-            if (eBiancoNonImpostato && !materiale.map) {
-                materiale.color.set(PALETTE_DEFAULT[indice % PALETTE_DEFAULT.length]);
-                indice += 1;
-            }
-        });
-    });
-}
-
-/* stessa sovrascrittura di catalogo.js: alcuni file condividono geometria E colori
-   (es. Anna Porcellini e Takwa Guezguez, entrambi bianco e arancione) e qui si
-   ricolora il "secondo" membro di ogni coppia perché non sembrino duplicati */
-const SOVRASCRIVI_COLORI = {
-    'glb/takwaguezguez.glb': ['#2b2b2b', '#588157', null],
-    'glb/francescagalli.glb': ['#91171f', '#3a5a40'],
-    'glb/giuliacamasso.glb': ['#6b8aa6', '#413c58'],
-    'glb/3d_occhiali_giuli.glb': ['#588157', '#7f5539'],
-    'glb/lindagarnaroli.glb': ['#ba1f33', '#588157', '#1a1a1a', '#dad7cd', '#6b8aa6'],
-    'glb/luigiboccarossa.glb': ['#91171f', null, '#ddb892'],
-    'glb/federicacancello.glb': ['#3a5a40', null],
-    'glb/SofiaBezzicheri.glb': ['#410b13', '#344e41', '#b08968', '#1a1a1a'],
-    'glb/gianmarcotito.glb': ['#9c6644', '#410b13', '#dad7cd'],
-    'glb/giacomocerioni.glb': ['#91171f', '#588157', '#1a1a1a'],
-    'glb/Jacopo_Del_Bianco.glb': ['#344e41', '#b08968', '#7f5539']
-};
-
-function applicaSovrascritturaColori(datasrc, modello) {
-    const sovrascrizioni = SOVRASCRIVI_COLORI[datasrc];
-    if (!sovrascrizioni) {
-        return;
-    }
-    const materialiVisti = new Set();
-    let indice = 0;
-    modello.traverse(function(nodo) {
-        if (!nodo.isMesh || !nodo.material) {
-            return;
-        }
-        const materiali = Array.isArray(nodo.material) ? nodo.material : [nodo.material];
-        materiali.forEach(function(materiale) {
-            if (!materiale || !materiale.color || materialiVisti.has(materiale.uuid)) {
-                return;
-            }
-            materialiVisti.add(materiale.uuid);
-            const colore = sovrascrizioni[indice];
-            if (colore) {
-                materiale.color.set(colore);
-            }
-            indice += 1;
-        });
-    });
-}
-
-/* stesso calcolo di catalogo.js: una sfera centrata sulla media reale dei vertici
-   (non sul centro del bounding box), così il modello gira in modo stabile invece
-   di oscillare intorno a un perno lontano dalla geometria vera */
-function sferaDaiVertici(modello) {
-    modello.updateMatrixWorld(true);
-    const v = new THREE.Vector3();
-    const somma = new THREE.Vector3();
-    let conteggio = 0;
-
-    modello.traverse(function(nodo) {
-        if (!nodo.isMesh) {
-            return;
-        }
-        const posizioni = nodo.geometry.attributes.position;
-        if (!posizioni) {
-            return;
-        }
-        for (let i = 0; i < posizioni.count; i++) {
-            v.fromBufferAttribute(posizioni, i).applyMatrix4(nodo.matrixWorld);
-            somma.add(v);
-            conteggio += 1;
-        }
-    });
-
-    if (conteggio === 0) {
-        return new THREE.Sphere(new THREE.Vector3(), 0.0001);
-    }
-
-    const centro = somma.divideScalar(conteggio);
-    let raggio = 0;
-
-    modello.traverse(function(nodo) {
-        if (!nodo.isMesh) {
-            return;
-        }
-        const posizioni = nodo.geometry.attributes.position;
-        if (!posizioni) {
-            return;
-        }
-        for (let i = 0; i < posizioni.count; i++) {
-            v.fromBufferAttribute(posizioni, i).applyMatrix4(nodo.matrixWorld);
-            raggio = Math.max(raggio, v.distanceTo(centro));
-        }
-    });
-
-    return new THREE.Sphere(centro, Math.max(raggio, 0.0001));
-}
-
 /* pannello "Colore per componente": una riga di campioni per ogni materiale colorabile
-   del modello appena caricato (i materiali cambiano da file a file, non c'è un set
-   fisso di componenti come nel configuratore della lampada) */
+   del modello appena caricato (i materiali cambiano da file a file) */
 function costruisciPannelloColori(modello) {
     const contenitorePannello = document.getElementById('scheda-colori');
     contenitorePannello.innerHTML = '';
@@ -300,16 +152,12 @@ function mostraMisureStimate(modello) {
     const larghezza = (dimensioni.x * scalaCm).toFixed(1);
     const altezza = (dimensioni.y * scalaCm).toFixed(1);
     const profondita = (dimensioni.z * scalaCm).toFixed(1);
-    el.textContent = 'Larghezza ' + larghezza + ' cm · Altezza ' + altezza + ' cm · Profondità ' + profondita + ' cm (stima, basata su una larghezza media di 14 cm)';
+    const cm = v => v.replace('.', ',') + ' cm';
+    el.textContent = 'Larghezza ' + cm(larghezza) + ', altezza ' + cm(altezza) + ', profondità ' + cm(profondita) + '. Partono da una larghezza media di 14 cm.';
 }
 
 const parametri = new URLSearchParams(window.location.search);
 const file = parametri.get('file');
-
-const linkGrafite = document.getElementById('link-grafite');
-if (linkGrafite && file === 'glb/federicacancello.glb') {
-    linkGrafite.hidden = false;
-}
 
 const titoloEl = document.getElementById('scheda-titolo');
 const descrizioneEl = document.getElementById('scheda-descrizione');
@@ -338,7 +186,7 @@ async function caricaTestiDalCatalogo() {
         const titoloOriginale = scheda.querySelector('.catalogo-titolo');
         const descrizioneOriginale = scheda.querySelector('.catalogo-descrizione');
 
-        document.title = 'Triennale Milano – ' + titoloOriginale.textContent;
+        document.title = titoloOriginale.textContent + ', scheda degli occhiali';
         titoloEl.textContent = titoloOriginale.textContent;
         descrizioneEl.innerHTML = descrizioneOriginale.innerHTML;
     } catch (errore) {
@@ -349,151 +197,78 @@ async function caricaTestiDalCatalogo() {
 }
 caricaTestiDalCatalogo();
 
-/* ===== visualizzatore 3D grande, con controlli di orbita ===== */
-
+/* ===== visore: il paio entra come disegno a matita e diventa vero =====
+   matita.js lavora in metri: il modello (raggio 1) sta in un gruppo in scala */
 const contenitore = document.getElementById('visore');
-
-/* stessa logica di inquadratura del catalogo (catalogo.js): il modello viene scalato
-   in base al raggio della sfera che lo contiene, e la telecamera sta alla distanza
-   minima per cui quella sfera entra sempre nel campo visivo, qualunque sia la
-   rotazione — evita che un modello "profondo" venga tagliato mentre gira. */
-const RAGGIO_BERSAGLIO = 1;
-const FOV_GRADI = 40;
-const MARGINE_INQUADRATURA = 1.3; // un po' più largo del catalogo, per lasciare spazio alla rotella di zoom
-const DISTANZA_CAMERA = (RAGGIO_BERSAGLIO / Math.sin(THREE.MathUtils.degToRad(FOV_GRADI / 2))) * MARGINE_INQUADRATURA;
-
-const scena = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(FOV_GRADI, contenitore.clientWidth / contenitore.clientHeight, 0.01, 1000);
-camera.position.set(0, 0, DISTANZA_CAMERA);
-
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-renderer.setSize(contenitore.clientWidth, contenitore.clientHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-// luce e ombra vere (non la vecchia resa piatta/statica): il modello proietta
-// un'ombra di contatto leggera sul piano sotto di sé
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-contenitore.appendChild(renderer.domElement);
-
-// alcuni materiali originali (vetro, metallo) usano riflessi/trasmissione e senza un
-// ambiente da riflettere risultano quasi del tutto invisibili: questo ambiente generato
-// (standard in three.js, non è una foto reale) gli dà qualcosa da riflettere.
-const pmrem = new THREE.PMREMGenerator(renderer);
-scena.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-
-scena.add(new THREE.AmbientLight(0xffffff, 0.7));
-const luceDirezionale = new THREE.DirectionalLight(0xffffff, 1.3);
-luceDirezionale.position.set(3, 6, 4);
-luceDirezionale.castShadow = true;
-luceDirezionale.shadow.mapSize.set(1024, 1024);
-luceDirezionale.shadow.camera.near = 0.1;
-luceDirezionale.shadow.camera.far = 20;
-luceDirezionale.shadow.camera.left = -2;
-luceDirezionale.shadow.camera.right = 2;
-luceDirezionale.shadow.camera.top = 2;
-luceDirezionale.shadow.camera.bottom = -2;
-luceDirezionale.shadow.radius = 4;
-scena.add(luceDirezionale);
-
-// piano invisibile che riceve solo l'ombra (ShadowMaterial non si vede altrimenti):
-// dà all'oggetto un appoggio reale invece del galleggiamento piatto di prima
-const pianoOmbra = new THREE.Mesh(
-    new THREE.CircleGeometry(4, 48),
-    new THREE.ShadowMaterial({ opacity: 0.25 })
-);
-pianoOmbra.rotation.x = -Math.PI / 2;
-pianoOmbra.position.y = -RAGGIO_BERSAGLIO * 0.95;
-pianoOmbra.receiveShadow = true;
-scena.add(pianoOmbra);
-
-const controlli = new OrbitControls(camera, renderer.domElement);
+const SCALA_VISORE = 0.095;
+const matita = new Matita(contenitore, { fov: 24 });
+const camera = matita.camera;
+const controlli = new OrbitControls(camera, matita.renderer.domElement);
 controlli.enableDamping = true;
-controlli.minDistance = 0.5;
-controlli.maxDistance = 10;
+controlli.enablePan = false;
+controlli.minDistance = 0.12;
+controlli.maxDistance = 1.4;
+controlli.rotateSpeed = 0.8;
+// la rotella scorre la pagina; con Ctrl (o due dita) si ingrandisce
+contenitore.addEventListener('wheel', function(e) { if (!e.ctrlKey) e.stopImmediatePropagation(); }, { capture: true });
+matita.renderer.domElement.style.touchAction = 'pan-y';
 
 let modello = null;
-let perno = null; // il gruppo che ruota davvero: vedi commento più sotto
-const velocitaRotazione = 0.002; // radianti per frame, come nel catalogo e nella lampada PH5
+let perno = null;
+let pezziGruppo = [];
+
+function inquadra() {
+    const d = 0.080 / Math.sin(12 * Math.PI / 180) * Math.max(1, 1.05 / camera.aspect);
+    camera.position.set(0, Math.sin(0.24) * d, Math.cos(0.24) * d);
+    controlli.update();
+}
+inquadra();
+
+const btnDisegno = document.getElementById('scheda-disegno');
+let vero = false, taglio = -0.12;
+btnDisegno.addEventListener('click', function() { vero = !vero; aggiornaBottone(); });
+function aggiornaBottone() {
+    btnDisegno.textContent = vero ? 'Disegno' : 'Modello';
+    btnDisegno.setAttribute('aria-pressed', !vero);
+}
 
 if (file) {
-    const gltfLoader = new GLTFLoader();
-    gltfLoader.load(encodeURI(file), function(gltf) {
-        modello = gltf.scene;
-
-        rimuoviLineeEPunti(modello);
-
-        const daNascondere = NODI_DA_NASCONDERE[file] || [];
-        if (daNascondere.length) {
-            const nodiTrovati = [];
-            modello.traverse(function(nodo) {
-                if (daNascondere.includes(nodo.name)) {
-                    nodiTrovati.push(nodo);
-                }
-            });
-            nodiTrovati.forEach(function(nodo) {
-                nodo.parent.remove(nodo);
-            });
-        }
-
-        assegnaColoriDiDefault(modello);
-        applicaSovrascritturaColori(file, modello);
-
-        modello.traverse(function(nodo) {
-            if (nodo.isMesh) {
-                nodo.castShadow = true;
-                nodo.receiveShadow = true;
-            }
-        });
-
-        const sfera = sferaDaiVertici(modello);
-        const scala = RAGGIO_BERSAGLIO / Math.max(sfera.radius, 0.0001);
-
-        // la scala va applicata prima di calcolare lo spostamento, altrimenti il
-        // modello resta spostato di centro·(scala-1) dal centro del riquadro
-        // (stessa correzione fatta in catalogo.js)
-        modello.scale.setScalar(scala);
-        modello.position.copy(sfera.center).multiplyScalar(-scala);
-
-        // un oggetto ruota sempre intorno alla PROPRIA origine locale: se il baricentro
-        // del file originale è lontano dall'origine (come in occhiale-3dm.glb), far
-        // ruotare "modello" direttamente lo fa orbitare invece che girare su se stesso,
-        // e l'orbita può portarlo fuori dall'inquadratura. "perno" sta fermo
-        // all'origine ed è lui a ruotare; "modello" dentro di lui è spostato in modo
-        // che il suo baricentro coincida esattamente con l'origine di "perno".
-        perno = new THREE.Group();
-        perno.add(modello);
-        scena.add(perno);
-
+    caricaModello(file).then(function(r) {
+        modello = r.modello;
+        perno = r.perno;
+        pezziGruppo = r.pezzi;
+        const gruppo = new THREE.Group();
+        gruppo.scale.setScalar(SCALA_VISORE);
+        gruppo.add(perno);
+        matita.scena.add(gruppo);
+        gruppo.updateMatrixWorld(true);
+        matita.aggiungiOmbra(0.5, new THREE.Box3().setFromObject(gruppo).min.y - 0.0005);
+        r.pezzi.forEach(z => { matita.aggiungiPezzo(z).value = 0; });
         costruisciPannelloColori(modello);
         mostraMisureStimate(modello);
-
-        if (btnApriProva) {
-            btnApriProva.hidden = false;
-        }
-    }, undefined, function(errore) {
+        perno.rotation.y = -0.55;
+        if (btnApriProva) btnApriProva.hidden = false;
+        let nato = 0;
+        matita.ciclo(function(t, dt) {
+            nato += dt;
+            if (nato > 0.9 && nato - dt <= 0.9) { vero = true; aggiornaBottone(); }
+            matita.foglio.uniforms.uTraccia.value = matita.fermo ? 1 : Math.min(1, nato / 1.2);
+            // il confine fra disegno e oggetto attraversa il foglio
+            const meta = vero ? 0.13 : -0.13;
+            taglio = matita.fermo ? meta : taglio + Math.sign(meta - taglio) * Math.min(Math.abs(meta - taglio), dt * 0.2);
+            matita.uTaglio.value = taglio;
+            matita.foglio.uniforms.uOmbraDisegnata.value = 1 - (taglio + 0.13) / 0.26;
+            if (!matita.fermo) perno.rotation.y += dt * 0.12;
+            controlli.update();
+        });
+    }).catch(function(errore) {
         console.error('Errore nel caricamento di ' + file + ':', errore);
         const avviso = document.createElement('p');
         avviso.className = 'catalogo-avviso';
-        avviso.textContent = 'Anteprima non disponibile';
+        avviso.textContent = 'Non riesco a caricare questo modello. Ricarica la pagina o torna al catalogo.';
         contenitore.appendChild(avviso);
     });
 }
-
-function anima() {
-    requestAnimationFrame(anima);
-    if (perno) {
-        perno.rotation.y += velocitaRotazione;
-    }
-    controlli.update();
-    renderer.render(scena, camera);
-}
-anima();
-
-window.addEventListener('resize', function() {
-    camera.aspect = contenitore.clientWidth / contenitore.clientHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(contenitore.clientWidth, contenitore.clientHeight);
-});
 
 /* ===== prova virtuale con la fotocamera =====
    usa MediaPipe FaceLandmarker (riconoscimento del volto che gira interamente nel
@@ -814,7 +589,7 @@ function mostraRisultatoFoto(blob) {
     ultimaFotoUrl = URL.createObjectURL(blob);
     fotoProva.src = ultimaFotoUrl;
 
-    const testoCondivisione = 'Ho provato questi occhiali virtualmente sul catalogo della Triennale Milano';
+    const testoCondivisione = 'Ho provato questi occhiali con la fotocamera';
     const urlPagina = window.location.href;
     linkWhatsapp.href = 'https://wa.me/?text=' + encodeURIComponent(testoCondivisione + ' ' + urlPagina);
     linkTelegram.href = 'https://t.me/share/url?url=' + encodeURIComponent(urlPagina) + '&text=' + encodeURIComponent(testoCondivisione);
@@ -863,7 +638,7 @@ async function condividiFoto() {
             await navigator.share({
                 files: [file],
                 title: 'I miei occhiali virtuali',
-                text: 'Ho provato questi occhiali virtualmente sul catalogo della Triennale Milano'
+                text: 'Ho provato questi occhiali con la fotocamera'
             });
             return;
         }

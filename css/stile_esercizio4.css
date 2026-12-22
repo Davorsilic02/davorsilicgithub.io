@@ -153,18 +153,6 @@ display: flex;
     pointer-events: auto;
 }
 
-/* Bottone di ricerca */
-.btn-cerca{
-    background: transparent url('../img/search.svg') no-repeat center center;
-    border: none;
-    padding: 0;
-    width: 20px;
-    height: 20px;
-    cursor: pointer;
-    font-size: 0; /* Nasconde il testo del bottone */
-    margin: 3px 10px 0 0;
-}
-
 /* Bottone menu */
 .btn-menu{
     background: transparent url('../img/menu.svg') no-repeat center center;
@@ -236,15 +224,6 @@ display: flex;
 
 /* sfondo sezioni */
 
-.sfondo-0{
-    background: transparent url('../img/triennale-sala.jpg') center center;
-    background-size: cover;
-}
-
-.sfondo-0 .row{
-    min-height: 500px;
-}
-
 .sfondo-1{
     background-color: #f4f1ea;
 }
@@ -271,9 +250,6 @@ display: flex;
     .font-2{
         font-size: 20px;
         line-height: 28px;
-    }
-    .sfondo-0 .row{
-        min-height: 700px;
     }
 
 }

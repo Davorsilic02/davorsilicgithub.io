@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { Matita } from './matita.js';
 
 document.addEventListener('DOMContentLoaded', function() {
     const btnMenu = document.querySelector('.btn-menu');
@@ -40,31 +41,13 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 
-/* ===== codice del visualizzatore 3D (stessa struttura usata per la lampada PH5) ===== */
-
+/* ===== visore: stesso disegno a matita del resto del sito (matita.js) ===== */
 const contenitore = document.getElementById('visore');
+const matita = new Matita(contenitore, { fov: 24 });
+const scena = matita.scena;
+const camera = matita.camera;
 
-const scena = new THREE.Scene();
-
-const camera = new THREE.PerspectiveCamera(45, contenitore.clientWidth / contenitore.clientHeight, 0.1, 100);
-
-// punto di vista di partenza: se copi una vista col bottone "Copia vista" e me la incolli,
-// sostituisco questi due oggetti con i valori che mi dai
-const vistaIniziale = {
-    posizione: { x: 4.025, y: -0.804, z: 1.279 },
-    target: { x: 0, y: 0, z: 0 }
-};
-
-camera.position.set(vistaIniziale.posizione.x, vistaIniziale.posizione.y, vistaIniziale.posizione.z);
-
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-renderer.setSize(contenitore.clientWidth, contenitore.clientHeight);
-renderer.setPixelRatio(window.devicePixelRatio);
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-contenitore.appendChild(renderer.domElement);
-
-/* ===== la palette dei colori: stessa identica tavolozza usata per la lampada ===== */
+/* ===== la palette dei colori: cinque famiglie, da chiaro a scuro ===== */
 const colori = {
     // famiglia marroni (4, da chiaro a scuro)
     'beige-latte': { hex: '#ede0d4', nome: 'Beige latte' },
@@ -98,19 +81,18 @@ const coloreDiPartenza = 'beige-latte';
    il file esportato non porta nomi leggibili sui singoli pezzi (sono tutti "mesh-N"), quindi li ho
    identificati uno per uno dai materiali/posizioni originali di Rhino e raggruppati in 4 parti colorabili:
    la montatura (frontale + stanghette), le lenti, il dettaglio decorativo e le cerniere/minuterie metalliche.
-   Il "mesh-0" (la base di appoggio su cui sono fotografati gli occhiali) resta fisso, come le parti
-   strutturali della lampada. */
+   Il "mesh-0" (la base di appoggio su cui sono fotografati gli occhiali) non si mostra mai. */
 const gruppiColorabili = {
     montatura: ['mesh-1', 'mesh-2', 'mesh-5', 'mesh-6', 'mesh-11', 'mesh-17', 'mesh-18'],
     lenti: ['mesh-4'],
     dettaglio: ['mesh-3'],
-    cerniere: ['mesh-9', 'mesh-14', 'mesh-7', 'mesh-8', 'mesh-10', 'mesh-12', 'mesh-13', 'mesh-15', 'mesh-16']
+    cerniere: ['mesh-9', 'mesh-14', 'mesh-7', 'mesh-8', 'mesh-10', 'mesh-12', 'mesh-13', 'mesh-15']
 };
 
 const nomiGruppi = {
     montatura: 'Montatura',
-    lenti: 'Lenti',
-    dettaglio: 'Dettaglio',
+    lenti: 'Lente',
+    dettaglio: 'Nasello',
     cerniere: 'Cerniere'
 };
 
@@ -140,13 +122,12 @@ const materialiGruppo = {
             color: colore,
             metalness: 0,
             roughness: 0.05,
-            transmission: 0.9,
-            thickness: 0.4,
-            ior: 1.53,
             clearcoat: 1,
             clearcoatRoughness: 0.03,
             transparent: true,
-            opacity: 1
+            opacity: 0.55,
+            depthWrite: false,
+            side: THREE.DoubleSide
         });
     },
     // dettaglio: plastica lucida, con un velo trasparente che dà il riflesso "a specchio"
@@ -184,13 +165,14 @@ let centroModello = new THREE.Vector3();
 // la rotazione continua va applicata al pivot, altrimenti ruotando attorno all'origine "grezza"
 // del gruppo il centro vero degli occhiali si allontanerebbe periodicamente dall'inquadratura
 const pivotOcchiali = new THREE.Group();
+pivotOcchiali.scale.setScalar(0.085); // matita.js lavora in metri
 scena.add(pivotOcchiali);
 
 /* ===== vista esplosa: ogni pezzo si allontana dal centro del modello lungo la propria direzione
    radiale, o vi ritorna, a seconda della modalità scelta col bottone "Vista esplosa/assemblata".
    Il passaggio tra le due modalità è animato (non uno scatto secco). ===== */
 const pezziEsplosione = [];
-const DISTANZA_ESPLOSIONE = 0.6; // distanza massima raggiunta da un pezzo, nello spazio del visore
+const DISTANZA_ESPLOSIONE = 0.42; // distanza massima raggiunta da un pezzo, nello spazio del visore
 const DURATA_TRANSIZIONE_ESPLOSIONE = 1200; // millisecondi per passare da una modalità all'altra
 
 let vistaEsplosa = false;
@@ -214,7 +196,7 @@ gltfLoader.load('glb/occhiale-3dm.glb', function(gltf) {
         // è enormemente più grande degli occhiali stessi (1287x480x1287 contro ~333 di diagonale),
         // quindi una volta applicata la stessa scala finirebbe per inghiottire la camera. Resta
         // nella gerarchia (per coerenza) ma non va mai mostrato in questo visore ravvicinato.
-        if (nodo.name === 'mesh-0') {
+        if (nodo.name === 'mesh-0' || nodo.name === 'mesh-16') {
             nodo.visible = false;
             return;
         }
@@ -229,9 +211,10 @@ gltfLoader.load('glb/occhiale-3dm.glb', function(gltf) {
 
         if (!parti[idGruppo]) {
             const colorePartenza = colori[coloreDiPartenza].hex;
-            parti[idGruppo] = { mesh: [], materiale: creaMaterialeGruppo(idGruppo, colorePartenza), colore: colorePartenza };
+            parti[idGruppo] = { mesh: [], disegni: [], colpo: 1, materiale: creaMaterialeGruppo(idGruppo, colorePartenza), colore: colorePartenza };
         }
         nodo.material = parti[idGruppo].materiale;
+        parti[idGruppo].disegni.push(matita.aggiungiPezzo(nodo));
         parti[idGruppo].mesh.push(nodo);
     });
 
@@ -242,7 +225,7 @@ gltfLoader.load('glb/occhiale-3dm.glb', function(gltf) {
     const box = new THREE.Box3();
     const centriPezzi = [];
     modelloOcchiali.traverse(function(nodo) {
-        if (nodo.isMesh && nodo.name !== 'mesh-0') {
+        if (nodo.isMesh && nodo.visible) {
             box.expandByObject(nodo);
             const boxPezzo = new THREE.Box3().expandByObject(nodo);
             centriPezzi.push({ nodo: nodo, centro: boxPezzo.getCenter(new THREE.Vector3()) });
@@ -267,7 +250,9 @@ gltfLoader.load('glb/occhiale-3dm.glb', function(gltf) {
     });
 
     pivotOcchiali.add(modelloOcchiali);
-    pivotOcchiali.rotation.y = 0.7;
+    pivotOcchiali.rotation.y = -0.6;
+    matita.aggiungiOmbra(0.5, -0.032);
+    document.querySelector('[data-id-combinazione="grafite"]').click();
 }, undefined, function(errore) {
     console.error('Errore nel caricamento di occhiale-3dm.glb:', errore);
     const messaggio = document.createElement('p');
@@ -276,76 +261,30 @@ gltfLoader.load('glb/occhiale-3dm.glb', function(gltf) {
     contenitore.appendChild(messaggio);
 });
 
-// pavimento invisibile: riceve solo l'ombra proiettata dal modello
-const geometriaPavimento = new THREE.PlaneGeometry(20, 20);
-const materialePavimento = new THREE.ShadowMaterial({ opacity: 0.25 });
-const pavimento = new THREE.Mesh(geometriaPavimento, materialePavimento);
-pavimento.rotation.x = -Math.PI / 2;
-pavimento.position.y = -1.6;
-pavimento.receiveShadow = true;
-scena.add(pavimento);
-
-const luceAmbientale = new THREE.AmbientLight(0xffffff, 0.6);
-scena.add(luceAmbientale);
-
-// "Illuminata" = questa luce (in alto a destra, puntata sull'oggetto) è accesa; "Opaca" = è spenta.
-// Il bottone Illuminata/Opaca accende/spegne SOLO questa luce: non tocca mai i materiali.
-const luceDirezionale = new THREE.DirectionalLight(0xffffff, 1.3);
-luceDirezionale.position.set(3, 6, -3);
-luceDirezionale.target.position.set(0, 0, 0);
-scena.add(luceDirezionale.target);
-luceDirezionale.castShadow = true;
-luceDirezionale.shadow.mapSize.width = 1024;
-luceDirezionale.shadow.mapSize.height = 1024;
-luceDirezionale.shadow.camera.near = 0.5;
-luceDirezionale.shadow.camera.far = 20;
-luceDirezionale.shadow.camera.left = -3;
-luceDirezionale.shadow.camera.right = 3;
-luceDirezionale.shadow.camera.top = 3;
-luceDirezionale.shadow.camera.bottom = -3;
-scena.add(luceDirezionale);
-
-// controlli: trascina per girare, rotella per avvicinarti/allontanarti
-const controlli = new OrbitControls(camera, renderer.domElement);
+const controlli = new OrbitControls(camera, matita.renderer.domElement);
 controlli.enableDamping = true;
-controlli.minDistance = 2;
-controlli.maxDistance = 8;
-controlli.target.set(vistaIniziale.target.x, vistaIniziale.target.y, vistaIniziale.target.z);
+controlli.enablePan = false;
+controlli.enableZoom = false; // per ingrandire c'e' "Grandezza"; la rotella scorre la pagina
+matita.renderer.domElement.style.touchAction = 'pan-y';
+const distanzaVista = 0.5 * Math.max(1, 1.1 / camera.aspect);
+camera.position.set(0, Math.sin(0.26) * distanzaVista, Math.cos(0.26) * distanzaVista);
 controlli.update();
 
-// rotazione lenta e continua del modello, attiva di default (indipendente dal trascinamento del visitatore)
-const velocitaRotazione = 0.002; // radianti per frame, circa un giro completo al minuto
-
-function anima() {
-    requestAnimationFrame(anima);
-
-    if (modelloOcchiali) {
-        pivotOcchiali.rotation.y += velocitaRotazione;
-    }
-
+matita.ciclo(function(t, dt) {
+    if (!matita.fermo) pivotOcchiali.rotation.y += dt * 0.12;
     if (pezziEsplosione.length > 0) {
         const progresso = Math.min(1, (performance.now() - transizioneEsplosioneInizio) / DURATA_TRANSIZIONE_ESPLOSIONE);
         const progressoAttenuato = progresso * progresso * (3 - 2 * progresso); // smoothstep: parte e arriva morbida
         ampiezzaEsplosione = transizioneEsplosioneDa + (transizioneEsplosioneA - transizioneEsplosioneDa) * progressoAttenuato;
-
         pezziEsplosione.forEach(function(pezzo) {
-            pezzo.nodo.position.set(
-                pezzo.direzione.x * pezzo.distanza * ampiezzaEsplosione,
-                pezzo.direzione.y * pezzo.distanza * ampiezzaEsplosione,
-                pezzo.direzione.z * pezzo.distanza * ampiezzaEsplosione
-            );
+            pezzo.nodo.position.copy(pezzo.direzione).multiplyScalar(pezzo.distanza * ampiezzaEsplosione);
         });
     }
-
-    controlli.update();
-    renderer.render(scena, camera);
-}
-anima();
-
-window.addEventListener('resize', function() {
-    camera.aspect = contenitore.clientWidth / contenitore.clientHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(contenitore.clientWidth, contenitore.clientHeight);
+    // chi ha appena cambiato colore torna disegno per un attimo e si ripassa
+    Object.values(parti).forEach(function(parte) {
+        parte.colpo = Math.max(0, parte.colpo - dt * 1.5);
+        parte.disegni.forEach(d => { d.value = matita.fermo ? 0 : Math.min(1, parte.colpo * 1.4); });
+    });
 });
 
 // imposta il colore di un gruppo: aggiorna il materiale 3D condiviso e, se esiste, la riga del settore
@@ -357,6 +296,7 @@ function impostaColoreParte(idGruppo, idColore) {
 
     parte.colore = colori[idColore].hex;
     parte.materiale.color.set(parte.colore);
+    parte.colpo = 1;
 
     const riga = righeSettore[idGruppo];
     if (riga) {
@@ -456,7 +396,7 @@ Object.keys(gruppiColorabili).forEach(function(idGruppo) {
             bottoniCombinazione.forEach(function(b) {
                 b.classList.remove('selected');
             });
-            combinazioneValore.textContent = '—';
+            combinazioneValore.textContent = 'Personale';
         });
 
         riga.appendChild(bottone);
@@ -480,17 +420,6 @@ sliderGrandezza.addEventListener('input', function() {
     grandezzaValore.textContent = sliderGrandezza.value + '%';
 });
 
-// "Illuminata": accende la luce in alto a destra puntata sull'oggetto. "Opaca": la spegne.
-// Non cambia mai i materiali, non c'è trasparenza legata a questo bottone.
-let modalitaIlluminata = true;
-const bottoneModalita = document.getElementById('toggle-modalita');
-
-bottoneModalita.addEventListener('click', function() {
-    modalitaIlluminata = !modalitaIlluminata;
-    luceDirezionale.visible = modalitaIlluminata;
-    bottoneModalita.textContent = modalitaIlluminata ? 'Illuminata' : 'Opaca';
-});
-
 // "Vista esplosa" / "Vista assemblata": alterna tra le due modalità, con una transizione animata
 // (non uno scatto secco) tra la posizione assemblata e quella con i pezzi allontanati dal centro.
 const bottoneEsploso = document.getElementById('toggle-esploso');
@@ -501,38 +430,4 @@ bottoneEsploso.addEventListener('click', function() {
     transizioneEsplosioneDa = ampiezzaEsplosione;
     transizioneEsplosioneA = vistaEsplosa ? 1 : 0;
     bottoneEsploso.textContent = vistaEsplosa ? 'Vista assemblata' : 'Vista esplosa';
-});
-
-// copia negli appunti la vista attuale (posizione camera + punto osservato),
-// nello stesso formato di "vistaIniziale": si incolla in chat per impostarla come vista di partenza
-const bottoneCopiaVista = document.getElementById('copia-vista');
-
-bottoneCopiaVista.addEventListener('click', function() {
-    const vista = {
-        posizione: {
-            x: Number(camera.position.x.toFixed(3)),
-            y: Number(camera.position.y.toFixed(3)),
-            z: Number(camera.position.z.toFixed(3))
-        },
-        target: {
-            x: Number(controlli.target.x.toFixed(3)),
-            y: Number(controlli.target.y.toFixed(3)),
-            z: Number(controlli.target.z.toFixed(3))
-        }
-    };
-
-    const testo = JSON.stringify(vista, null, 2);
-    const testoOriginale = bottoneCopiaVista.textContent;
-
-    navigator.clipboard.writeText(testo).then(function() {
-        bottoneCopiaVista.textContent = 'Copiato!';
-        setTimeout(function() {
-            bottoneCopiaVista.textContent = testoOriginale;
-        }, 1500);
-    }).catch(function() {
-        bottoneCopiaVista.textContent = 'Errore copia';
-        setTimeout(function() {
-            bottoneCopiaVista.textContent = testoOriginale;
-        }, 1500);
-    });
 });

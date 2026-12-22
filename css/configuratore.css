@@ -146,7 +146,7 @@
     }
 }
 
-/* ===== settori: una riga di campioni per ogni componente colorabile della lampada =====
+/* ===== settori: una riga di campioni per ogni componente colorabile =====
    (il colore di ogni campione è impostato via stile inline da configuratore.js, non più da classi CSS:
    la palette è troppo ampia per avere una classe dedicata per ciascun colore) */
 .settori-colore .settore {
