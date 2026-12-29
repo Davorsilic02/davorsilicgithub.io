@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { Matita } from './matita.js';
 import { caricaModello } from './modelli.js';
+import { creaPannelloColori } from './colori.js';
 
 document.addEventListener('DOMContentLoaded', function() {
     const btnMenu = document.querySelector('.btn-menu');
@@ -40,49 +41,56 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 
-/* pannello "Colore per componente": solo 6 colori base da scegliere, niente più
-   la famiglia estesa di sfumature */
-const PALETTE_SCELTA = [
-    { hex: '#7f5539', nome: 'Marrone' },
-    { hex: '#2f5d8a', nome: 'Blu' },
-    { hex: '#91171f', nome: 'Rosso' },
-    { hex: '#3a5a40', nome: 'Verde' },
-    { hex: '#6b6b6b', nome: 'Grigio' },
-    { hex: '#c9a227', nome: 'Giallo' }
-];
+/* a quale ruolo delle combinazioni corrisponde ogni gruppo di pezzi: prima si guarda il
+   nome, poi i gruppi senza un nome utile prendono i ruoli liberi, dal più al meno numeroso */
+const RUOLO_DAL_NOME = [[/lent/i, 'lenti'], [/montatura/i, 'montatura'], [/nasell/i, 'dettaglio'], [/cernier|metal/i, 'cerniere']];
+
+function assegnaRuoli(gruppi) {
+    gruppi.forEach(function(g) {
+        const trovato = RUOLO_DAL_NOME.find(r => r[0].test(g.nome || ''));
+        g.ruolo = trovato ? trovato[1] : null;
+    });
+    const ordine = ['montatura', 'dettaglio', 'cerniere', 'lenti'];
+    const liberi = ordine.filter(r => !gruppi.some(g => g.ruolo === r));
+    gruppi.filter(g => !g.ruolo).sort((a, b) => b.pezzi - a.pezzi).forEach(function(g, i) {
+        g.ruolo = liberi[i] || ordine[i % ordine.length];
+    });
+}
 
 /* pannello "Colore per componente": una riga di campioni per ogni materiale colorabile
    del modello appena caricato (i materiali cambiano da file a file) */
 function costruisciPannelloColori(modello) {
-    const contenitorePannello = document.getElementById('scheda-colori');
-    contenitorePannello.innerHTML = '';
-
     // raggruppati per NOME, non per materiale: alcuni file esportano lo stesso
     // componente logico (es. "Dettaglio") su più materiali distinti con lo stesso
     // nome, e senza questo raggruppamento comparivano due righe identiche una
     // sotto l'altra. I materiali senza nome restano ciascuno la propria riga.
     const gruppi = [];
-    const indiceDiGruppo = new Map();
-    const visti = new Set();
+    const gruppoPerNome = new Map();
+    const gruppoDi = new Map(); // da materiale al suo gruppo
     modello.traverse(function(nodo) {
         if (!nodo.isMesh || !nodo.material) {
             return;
         }
         const lista = Array.isArray(nodo.material) ? nodo.material : [nodo.material];
         lista.forEach(function(materiale) {
-            if (!materiale || !materiale.color || visti.has(materiale.uuid)) {
+            if (!materiale || !materiale.color) {
                 return;
             }
-            visti.add(materiale.uuid);
-            const nome = materiale.name;
-            if (nome && indiceDiGruppo.has(nome)) {
-                gruppi[indiceDiGruppo.get(nome)].materiali.push(materiale);
-                return;
+            let gruppo = gruppoDi.get(materiale.uuid);
+            if (!gruppo) {
+                const nome = materiale.name;
+                gruppo = nome && gruppoPerNome.get(nome);
+                if (!gruppo) {
+                    gruppo = { nome: nome || null, materiali: [], pezzi: 0 };
+                    gruppi.push(gruppo);
+                    if (nome) {
+                        gruppoPerNome.set(nome, gruppo);
+                    }
+                }
+                gruppo.materiali.push(materiale);
+                gruppoDi.set(materiale.uuid, gruppo);
             }
-            if (nome) {
-                indiceDiGruppo.set(nome, gruppi.length);
-            }
-            gruppi.push({ nome: nome || null, materiali: [materiale] });
+            gruppo.pezzi += 1;
         });
     });
 
@@ -90,43 +98,13 @@ function costruisciPannelloColori(modello) {
         return;
     }
 
-    const titolo = document.createElement('h3');
-    titolo.className = 'opzione-titolo';
-    titolo.textContent = 'Personalizza i colori';
-    contenitorePannello.appendChild(titolo);
-
-    gruppi.forEach(function(gruppo, indice) {
-        const riga = document.createElement('div');
-        riga.className = 'settore';
-
-        const nomeRiga = document.createElement('h4');
-        nomeRiga.className = 'settore-nome';
-        nomeRiga.textContent = gruppo.nome || ('Componente ' + (indice + 1));
-        riga.appendChild(nomeRiga);
-
-        PALETTE_SCELTA.forEach(function(colore) {
-            const campione = document.createElement('button');
-            campione.type = 'button';
-            campione.className = 'campione';
-            campione.style.backgroundColor = colore.hex;
-            campione.title = colore.nome;
-            campione.addEventListener('click', function() {
-                gruppo.materiali.forEach(function(materiale) {
-                    materiale.color.set(colore.hex);
-                });
-                riga.querySelectorAll('.campione').forEach(function(c) {
-                    c.classList.remove('selected');
-                });
-                campione.classList.add('selected');
-            });
-            if ('#' + gruppo.materiali[0].color.getHexString() === colore.hex) {
-                campione.classList.add('selected');
-            }
-            riga.appendChild(campione);
-        });
-
-        contenitorePannello.appendChild(riga);
-    });
+    assegnaRuoli(gruppi);
+    creaPannelloColori(document.getElementById('scheda-colori'), gruppi.map((gruppo, indice) => ({
+        nome: gruppo.nome || ('Componente ' + (indice + 1)),
+        ruolo: gruppo.ruolo,
+        hex: '#' + gruppo.materiali[0].color.getHexString(),
+        colora: hex => gruppo.materiali.forEach(m => m.color.set(hex))
+    })));
 }
 
 /* "Misure stimate": i file non portano quote reali, ma un occhiale da vista medio è

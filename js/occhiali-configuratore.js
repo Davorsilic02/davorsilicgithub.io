@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Matita } from './matita.js';
+import { COLORI, creaPannelloColori } from './colori.js';
 
 document.addEventListener('DOMContentLoaded', function() {
     const btnMenu = document.querySelector('.btn-menu');
@@ -47,34 +48,6 @@ const matita = new Matita(contenitore, { fov: 24 });
 const scena = matita.scena;
 const camera = matita.camera;
 
-/* ===== la palette dei colori: cinque famiglie, da chiaro a scuro ===== */
-const colori = {
-    // famiglia marroni (4, da chiaro a scuro)
-    'beige-latte': { hex: '#ede0d4', nome: 'Beige latte' },
-    'beige-miele': { hex: '#ddb892', nome: 'Beige miele' },
-    'marrone-cuoio': { hex: '#b08968', nome: 'Marrone cuoio' },
-    'marrone-caffe': { hex: '#7f5539', nome: 'Marrone caffè' },
-    // famiglia rossi (4, da chiaro a scuro)
-    'rosso-pesca': { hex: '#e5989b', nome: 'Rosso pesca' },
-    'rosso-carminio': { hex: '#ba1f33', nome: 'Rosso carminio' },
-    'rosso-mattone': { hex: '#91171f', nome: 'Rosso mattone' },
-    'bordeaux-scuro': { hex: '#410b13', nome: 'Bordeaux scuro' },
-    // famiglia verdi (4, da chiaro a scuro)
-    'verde-salvia': { hex: '#a3b18a', nome: 'Verde salvia' },
-    'verde-foglia': { hex: '#588157', nome: 'Verde foglia' },
-    'verde-bosco': { hex: '#3a5a40', nome: 'Verde bosco' },
-    'verde-abete': { hex: '#344e41', nome: 'Verde abete' },
-    // famiglia neri/grigi (4, da chiaro a scuro)
-    'grigio-perla': { hex: '#dad7cd', nome: 'Grigio perla' },
-    'grigio-nebbia': { hex: '#b5b0a6', nome: 'Grigio nebbia' },
-    'grigio-antracite': { hex: '#58544c', nome: 'Grigio antracite' },
-    'nero-opaco': { hex: '#211f1c', nome: 'Nero opaco' },
-    // famiglia blu/azzurri (4, da chiaro a scuro)
-    'azzurro-bruma': { hex: '#b8ccd1', nome: 'Azzurro bruma' },
-    'azzurro-polvere': { hex: '#7fa3ad', nome: 'Azzurro polvere' },
-    'blu-petrolio': { hex: '#3c6e78', nome: 'Blu petrolio' },
-    'blu-notte': { hex: '#1f3b42', nome: 'Blu notte' }
-};
 const coloreDiPartenza = 'beige-latte';
 
 /* ===== componenti degli occhiali =====
@@ -210,7 +183,7 @@ gltfLoader.load('glb/occhiale-3dm.glb', function(gltf) {
         }
 
         if (!parti[idGruppo]) {
-            const colorePartenza = colori[coloreDiPartenza].hex;
+            const colorePartenza = COLORI[coloreDiPartenza].hex;
             parti[idGruppo] = { mesh: [], disegni: [], colpo: 1, materiale: creaMaterialeGruppo(idGruppo, colorePartenza), colore: colorePartenza };
         }
         nodo.material = parti[idGruppo].materiale;
@@ -287,124 +260,23 @@ matita.ciclo(function(t, dt) {
     });
 });
 
-// imposta il colore di un gruppo: aggiorna il materiale 3D condiviso e, se esiste, la riga del settore
-function impostaColoreParte(idGruppo, idColore) {
-    const parte = parti[idGruppo];
-    if (!parte) {
-        return;
-    }
-
-    parte.colore = colori[idColore].hex;
-    parte.materiale.color.set(parte.colore);
-    parte.colpo = 1;
-
-    const riga = righeSettore[idGruppo];
-    if (riga) {
-        riga.valoreEl.textContent = colori[idColore].nome;
-        riga.elemento.querySelectorAll('.campione').forEach(function(bottone) {
-            bottone.classList.toggle('selected', bottone.dataset.idColore === idColore);
-        });
-    }
-}
-
-/* ===== Combinazioni colore: 5 abbinamenti pronti, costruiti con i colori già in tavolozza.
-   Ogni combinazione è un cerchio con una sfumatura continua tra i suoi colori. ===== */
-const combinazioniColore = {
-    terra: { nome: 'Terra', colori: { montatura: 'marrone-caffe', lenti: 'beige-miele', dettaglio: 'beige-latte', cerniere: 'marrone-cuoio' } },
-    wine: { nome: 'Wine', colori: { montatura: 'rosso-carminio', lenti: 'bordeaux-scuro', dettaglio: 'rosso-mattone', cerniere: 'bordeaux-scuro' } },
-    leaf: { nome: 'Leaf', colori: { montatura: 'verde-bosco', lenti: 'verde-salvia', dettaglio: 'grigio-perla', cerniere: 'verde-abete' } },
-    grafite: { nome: 'Grafite', colori: { montatura: 'grigio-antracite', lenti: 'nero-opaco', dettaglio: 'grigio-nebbia', cerniere: 'nero-opaco' } },
-    oceano: { nome: 'Oceano', colori: { montatura: 'blu-petrolio', lenti: 'blu-notte', dettaglio: 'azzurro-bruma', cerniere: 'blu-petrolio' } }
-};
-
-const contenitoreCombinazioni = document.getElementById('combinazioni-colore');
-const combinazioneValore = document.getElementById('combinazione-valore');
-const bottoniCombinazione = [];
-
-Object.keys(combinazioniColore).forEach(function(idCombinazione) {
-    const combinazione = combinazioniColore[idCombinazione];
-    const mappaColori = combinazione.colori;
-
-    // sfumatura che passa in sequenza per i colori dei 4 gruppi e si richiude sul primo,
-    // così il cerchio mostra una transizione continua invece di 4 spicchi netti
-    const tappeColore = ['montatura', 'lenti', 'dettaglio', 'cerniere'].map(function(idGruppo) {
-        return colori[mappaColori[idGruppo]].hex;
-    });
-    tappeColore.push(tappeColore[0]);
-    const sfumatura = 'conic-gradient(' + tappeColore.join(', ') + ')';
-
-    const bottone = document.createElement('button');
-    bottone.type = 'button';
-    bottone.className = 'combinazione-colore';
-    bottone.style.background = sfumatura;
-    bottone.title = combinazione.nome;
-    bottone.dataset.idCombinazione = idCombinazione;
-
-    bottone.addEventListener('click', function() {
-        Object.keys(mappaColori).forEach(function(idGruppo) {
-            impostaColoreParte(idGruppo, mappaColori[idGruppo]);
-        });
-
-        combinazioneValore.textContent = combinazione.nome;
-
-        bottoniCombinazione.forEach(function(b) {
-            b.classList.remove('selected');
-        });
-        bottone.classList.add('selected');
-    });
-
-    bottoniCombinazione.push(bottone);
-    contenitoreCombinazioni.appendChild(bottone);
-});
-
-/* ===== Colore per componente: una riga di campioni per ognuno dei 4 gruppi colorabili ===== */
-const contenitoreSettori = document.getElementById('settori-colore');
-const righeSettore = {};
-
-Object.keys(gruppiColorabili).forEach(function(idGruppo) {
-    const riga = document.createElement('div');
-    riga.className = 'settore';
-
-    const titolo = document.createElement('p');
-    titolo.className = 'settore-nome';
-
-    const nome = document.createElement('span');
-    nome.textContent = nomiGruppi[idGruppo];
-
-    const valore = document.createElement('span');
-    valore.className = 'opzione-valore';
-    valore.textContent = colori[coloreDiPartenza].nome;
-
-    titolo.appendChild(nome);
-    titolo.appendChild(valore);
-    riga.appendChild(titolo);
-
-    Object.keys(colori).forEach(function(idColore) {
-        const bottone = document.createElement('button');
-        bottone.type = 'button';
-        bottone.className = 'campione';
-        bottone.style.backgroundColor = colori[idColore].hex;
-        bottone.title = colori[idColore].nome;
-        if (idColore === coloreDiPartenza) {
-            bottone.classList.add('selected');
+/* ===== combinazioni e colori: il pannello, uguale in tutto il sito, sta in colori.js ===== */
+creaPannelloColori(document.getElementById('pannello-colori'), Object.keys(gruppiColorabili).map(function(idGruppo) {
+    return {
+        nome: nomiGruppi[idGruppo],
+        ruolo: idGruppo,
+        hex: COLORI[coloreDiPartenza].hex,
+        colora: function(hex) {
+            const parte = parti[idGruppo];
+            if (!parte) {
+                return;
+            }
+            parte.colore = hex;
+            parte.materiale.color.set(hex);
+            parte.colpo = 1;
         }
-        bottone.dataset.idColore = idColore;
-
-        bottone.addEventListener('click', function() {
-            impostaColoreParte(idGruppo, idColore);
-
-            bottoniCombinazione.forEach(function(b) {
-                b.classList.remove('selected');
-            });
-            combinazioneValore.textContent = 'Personale';
-        });
-
-        riga.appendChild(bottone);
-    });
-
-    contenitoreSettori.appendChild(riga);
-    righeSettore[idGruppo] = { elemento: riga, valoreEl: valore };
-});
+    };
+}));
 
 // ingrandisce/rimpicciolisce il modello trascinando lo slider Grandezza
 const sliderGrandezza = document.getElementById('grandezza');

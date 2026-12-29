@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Matita } from './matita.js';
+import { creaPannelloColori } from './colori.js';
 
 /* ===== pagina prodotto "Grafite" — modello "occhiale-3dm" =====
    L'idea: Grafite e' la matita. La pagina e' un foglio, gli occhiali nascono
@@ -538,41 +539,19 @@ function avviaPersonalizzazione() {
         });
     });
 
-    /* ----- pannello colori: una riga per gruppo, 6 colori ciascuna ----- */
-    const PALETTE = [
-        { hex: '#3b3d42', nome: 'Grafite' }, { hex: '#7f5539', nome: 'Marrone' }, { hex: '#2f5d8a', nome: 'Blu' },
-        { hex: '#91171f', nome: 'Rosso' }, { hex: '#3a5a40', nome: 'Verde' }, { hex: '#c9a227', nome: 'Giallo' }
-    ];
+    /* ----- combinazioni e colori: il pannello, uguale in tutto il sito, sta in colori.js ----- */
     function costruisciPannelloColori(occ) {
         const contenitore = document.getElementById('personalizza-colori');
         if (!contenitore) return;
-        contenitore.innerHTML = '';
-        Object.keys(NOMI_GRUPPO).forEach(function(chiave) {
-            const riga = document.createElement('div');
-            riga.className = 'settore';
-            const nomeRiga = document.createElement('h3');
-            nomeRiga.className = 'settore-nome';
-            nomeRiga.textContent = NOMI_GRUPPO[chiave];
-            riga.appendChild(nomeRiga);
-            PALETTE.forEach(function(colore) {
-                const campione = document.createElement('button');
-                campione.type = 'button';
-                campione.className = 'campione';
-                campione.style.backgroundColor = colore.hex;
-                campione.title = colore.nome;
-                campione.setAttribute('aria-label', NOMI_GRUPPO[chiave] + ': ' + colore.nome);
-                const scelto = chiave === 'montatura' && colore.nome === 'Grafite';
-                campione.classList.toggle('selected', scelto);
-                campione.setAttribute('aria-pressed', scelto);
-                campione.addEventListener('click', function() {
-                    occ.materiali[chiave].color.set(colore.hex);
-                    occ.pezzi.forEach(z => { if (z.gruppo === chiave) z.colpo = 1; });
-                    riga.querySelectorAll('.campione').forEach(c => { c.classList.toggle('selected', c === campione); c.setAttribute('aria-pressed', c === campione); });
-                });
-                riga.appendChild(campione);
-            });
-            contenitore.appendChild(riga);
-        });
+        creaPannelloColori(contenitore, Object.keys(NOMI_GRUPPO).map(chiave => ({
+            nome: NOMI_GRUPPO[chiave],
+            ruolo: chiave,
+            hex: '#' + occ.materiali[chiave].color.getHexString(),
+            colora: function(hex) {
+                occ.materiali[chiave].color.set(hex);
+                occ.pezzi.forEach(z => { if (z.gruppo === chiave) z.colpo = 1; });
+            }
+        })));
     }
 
     /* ===== prova virtuale con la fotocamera: stessa tecnica di scheda.js

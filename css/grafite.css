@@ -161,8 +161,7 @@ html:has(.pagina-foglio) { scroll-behavior: smooth; background: #f4f4f2; }
     .colonna-visore { position: sticky; top: 64px; z-index: 2; }
 }
 @media (max-width: 900px), (pointer: coarse) {
-    .pagina-foglio .settore .campione { width: 40px; height: 40px; margin: 0 10px 10px 0; }
-    .pagina-foglio .settori-colore .settore { margin-bottom: 10px; }
+    .pagina-foglio .settore .campioni { grid-template-columns: repeat(8, minmax(0, 40px)); gap: 10px 8px; }
     .pagina-foglio .grandezza-slider { height: 44px; }
     .link-foglio { display: inline-block; padding: 12px 0; }
 }

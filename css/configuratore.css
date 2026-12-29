@@ -147,7 +147,7 @@
 }
 
 /* ===== settori: una riga di campioni per ogni componente colorabile =====
-   (il colore di ogni campione è impostato via stile inline da configuratore.js, non più da classi CSS:
+   (il colore di ogni campione è impostato via stile inline da colori.js, non più da classi CSS:
    la palette è troppo ampia per avere una classe dedicata per ciascun colore) */
 .settori-colore .settore {
     margin-bottom: 16px;
@@ -169,12 +169,26 @@
     font-weight: normal;
 }
 
-.settore .campione {
-    width: 26px;
-    height: 26px;
-    margin: 0 8px 0 0;
+/* i 24 colori di colori.js: due righe da 12, o tre da 8 dove c'è meno posto */
+.settore .campioni {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 26px));
+    gap: 8px;
 }
 
+.settore .campione {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    margin: 0;
+}
+
+
+@media (max-width: 1360px) {
+    .settore .campioni {
+        grid-template-columns: repeat(8, minmax(0, 26px));
+    }
+}
 
 /* PASSO 7: i bottoni del gruppo Misura */
 .misura,
@@ -205,8 +219,7 @@
     cursor: not-allowed;
 }
 
-/* le 5 combinazioni colore pronte: un cerchio con una sfumatura continua tra i suoi colori
-   (lo sfondo con il conic-gradient viene impostato via stile inline da configuratore.js) */
+/* le combinazioni pronte: un cerchio con una sfumatura continua tra i suoi colori (da colori.js) */
 .combinazioni-colore {
     display: flex;
     flex-wrap: wrap;
